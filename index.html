@@ -1,0 +1,2254 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="根据手头食材，推荐现在就能做的家常菜。">
+  <title>拾味 · 食材决定今晚吃什么</title>
+  <style>
+    :root {
+      --ink: #24322d;
+      --muted: #718078;
+      --paper: #fbfaf5;
+      --card: #ffffff;
+      --line: #e7e5dc;
+      --green: #2f6b50;
+      --green-soft: #e7f0ea;
+      --tomato: #e76543;
+      --tomato-soft: #fce9e1;
+      --gold: #d79d32;
+      --shadow: 0 20px 55px rgba(45, 66, 56, 0.1);
+      --radius-xl: 30px;
+      --radius-lg: 22px;
+      --radius-md: 15px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% 10%, rgba(231, 101, 67, .10), transparent 24rem),
+        radial-gradient(circle at 95% 12%, rgba(47, 107, 80, .12), transparent 27rem),
+        linear-gradient(180deg, #fbfaf5 0%, #f7f5ee 100%);
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .35;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.06'/%3E%3C/svg%3E");
+      z-index: -1;
+    }
+
+    button, input { font: inherit; }
+
+    button { color: inherit; }
+
+    a { color: inherit; }
+
+    .container {
+      width: min(1160px, calc(100% - 40px));
+      margin-inline: auto;
+    }
+
+    .nav {
+      height: 84px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+      font-weight: 800;
+      font-size: 21px;
+      letter-spacing: .08em;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      color: white;
+      border-radius: 13px 13px 13px 4px;
+      background: var(--green);
+      box-shadow: 0 7px 16px rgba(47, 107, 80, .22);
+    }
+
+    .brand-mark svg { width: 23px; height: 23px; }
+
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+
+    .text-button, .icon-button {
+      border: 1px solid rgba(47, 107, 80, .16);
+      background: rgba(255, 255, 255, .68);
+      cursor: pointer;
+      transition: .2s ease;
+    }
+
+    .text-button:hover, .icon-button:hover {
+      background: white;
+      border-color: rgba(47, 107, 80, .35);
+      transform: translateY(-1px);
+    }
+
+    .text-button {
+      min-height: 42px;
+      padding: 0 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .icon-button {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+    }
+
+    .icon-button svg { width: 19px; height: 19px; }
+
+    .badge-count {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 5px;
+      display: none;
+      place-items: center;
+      border-radius: 999px;
+      background: var(--tomato);
+      color: white;
+      border: 2px solid var(--paper);
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .badge-count.visible { display: grid; }
+
+    .hero {
+      padding: 54px 0 38px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(340px, .92fr);
+      gap: 66px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .12em;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 25px;
+      height: 2px;
+      border-radius: 99px;
+      background: var(--green);
+    }
+
+    h1 {
+      margin: 0;
+      font-family: "Songti SC", "STSong", "Noto Serif CJK SC", serif;
+      font-size: clamp(46px, 6vw, 78px);
+      line-height: 1.08;
+      font-weight: 800;
+      letter-spacing: -.055em;
+    }
+
+    h1 em {
+      position: relative;
+      z-index: 0;
+      color: var(--tomato);
+      font-style: normal;
+      white-space: nowrap;
+    }
+
+    h1 em::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      left: -3%;
+      right: -4%;
+      bottom: 3px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--tomato-soft);
+      transform: rotate(-1.5deg);
+    }
+
+    .hero-copy {
+      max-width: 570px;
+      margin: 23px 0 28px;
+      color: var(--muted);
+      font-size: 17px;
+      line-height: 1.85;
+    }
+
+    .hero-proof { display: flex; flex-wrap: wrap; gap: 22px 30px; color: var(--muted); font-size: 13px; }
+
+    .proof-item { display: flex; align-items: center; gap: 8px; }
+
+    .proof-icon {
+      width: 29px;
+      height: 29px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: var(--green);
+      background: var(--green-soft);
+    }
+
+    .proof-icon svg { width: 15px; height: 15px; }
+
+    .finder-card {
+      position: relative;
+      padding: 27px;
+      border: 1px solid rgba(255,255,255,.8);
+      border-radius: var(--radius-xl);
+      background: rgba(255, 255, 255, .9);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .finder-card::before {
+      content: "";
+      position: absolute;
+      width: 90px;
+      height: 90px;
+      right: -28px;
+      top: -36px;
+      border-radius: 29px;
+      background: rgba(215, 157, 50, .12);
+      transform: rotate(13deg);
+      z-index: -1;
+    }
+
+    .finder-heading { display: flex; justify-content: space-between; align-items: start; gap: 20px; }
+
+    .finder-title {
+      margin: 0 0 7px;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .finder-hint { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+
+    .fresh-dot {
+      flex: 0 0 auto;
+      width: 12px;
+      height: 12px;
+      margin-top: 4px;
+      border: 3px solid #cde3d5;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .input-shell {
+      margin-top: 22px;
+      padding: 12px;
+      border: 1.5px solid var(--line);
+      border-radius: 18px;
+      background: #fbfbf8;
+      transition: .2s ease;
+    }
+
+    .input-shell:focus-within {
+      border-color: rgba(47, 107, 80, .52);
+      box-shadow: 0 0 0 4px rgba(47, 107, 80, .08);
+    }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; min-height: 36px; align-items: center; }
+
+    .ingredient-chip {
+      min-height: 34px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 8px 0 12px;
+      border-radius: 10px;
+      color: var(--green);
+      background: var(--green-soft);
+      font-size: 14px;
+      font-weight: 700;
+      animation: chipIn .18s ease-out;
+    }
+
+    .ingredient-chip button {
+      width: 22px;
+      height: 22px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      border-radius: 7px;
+      color: var(--green);
+      background: transparent;
+      cursor: pointer;
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .ingredient-chip button:hover { background: rgba(47,107,80,.1); }
+
+    @keyframes chipIn { from { opacity: 0; transform: scale(.93); } }
+
+    .ingredient-input {
+      width: 100%;
+      min-width: 150px;
+      flex: 1;
+      height: 36px;
+      padding: 2px 7px;
+      border: 0;
+      outline: 0;
+      color: var(--ink);
+      background: transparent;
+      font-size: 15px;
+    }
+
+    .ingredient-input::placeholder { color: #a3aaa5; }
+
+    .quick-row { display: flex; align-items: center; gap: 7px; margin-top: 14px; flex-wrap: wrap; }
+
+    .quick-label { color: #96a09a; font-size: 12px; margin-right: 2px; }
+
+    .quick-chip {
+      min-height: 29px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: #66736c;
+      background: white;
+      cursor: pointer;
+      font-size: 12px;
+      transition: .18s ease;
+    }
+
+    .quick-chip:hover { border-color: #b8cabe; color: var(--green); background: #f4f8f5; }
+
+    .finder-options {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      margin-top: 18px;
+    }
+
+    .pantry-toggle {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 12px;
+      user-select: none;
+    }
+
+    .pantry-toggle input { position: absolute; opacity: 0; pointer-events: none; }
+
+    .switch {
+      position: relative;
+      width: 37px;
+      height: 21px;
+      border-radius: 99px;
+      background: #d9dedb;
+      transition: .2s ease;
+    }
+
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: white;
+      box-shadow: 0 1px 5px rgba(0,0,0,.15);
+      transition: .2s ease;
+    }
+
+    .pantry-toggle input:checked + .switch { background: var(--green); }
+    .pantry-toggle input:checked + .switch::after { transform: translateX(16px); }
+
+    .primary-button {
+      min-height: 45px;
+      padding: 0 19px;
+      border: 0;
+      border-radius: 13px;
+      color: white;
+      background: var(--green);
+      box-shadow: 0 9px 22px rgba(47, 107, 80, .2);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 800;
+      transition: .2s ease;
+    }
+
+    .primary-button:hover { background: #245940; transform: translateY(-1px); }
+    .primary-button:active { transform: translateY(0); }
+
+    .suggestion-box {
+      position: absolute;
+      z-index: 20;
+      left: 39px;
+      right: 39px;
+      top: 164px;
+      display: none;
+      overflow: hidden;
+      padding: 7px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: white;
+      box-shadow: 0 16px 34px rgba(31, 48, 40, .14);
+    }
+
+    .suggestion-box.visible { display: block; }
+
+    .suggestion-item {
+      width: 100%;
+      padding: 9px 11px;
+      display: flex;
+      justify-content: space-between;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      cursor: pointer;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    .suggestion-item:hover { background: var(--green-soft); }
+    .suggestion-item small { color: #9aa39d; }
+
+    .results-section { padding: 34px 0 90px; scroll-margin-top: 25px; }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 20px;
+      margin-bottom: 22px;
+    }
+
+    .section-kicker { margin-bottom: 7px; color: var(--tomato); font-size: 12px; font-weight: 800; letter-spacing: .12em; }
+
+    .section-title {
+      margin: 0;
+      font-family: "Songti SC", "STSong", serif;
+      font-size: clamp(28px, 4vw, 40px);
+      letter-spacing: -.035em;
+    }
+
+    .result-meta { color: var(--muted); font-size: 13px; text-align: right; white-space: nowrap; }
+    .result-meta strong { color: var(--ink); font-size: 18px; }
+
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 14px;
+      scrollbar-width: none;
+    }
+
+    .filter-bar::-webkit-scrollbar { display: none; }
+
+    .filter-button {
+      flex: 0 0 auto;
+      min-height: 36px;
+      padding: 0 15px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: #647069;
+      background: rgba(255,255,255,.65);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      transition: .18s ease;
+    }
+
+    .filter-button:hover { background: white; }
+
+    .filter-button.active {
+      color: white;
+      border-color: var(--green);
+      background: var(--green);
+    }
+
+    .recipe-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 19px;
+    }
+
+    .recipe-card {
+      position: relative;
+      display: flex;
+      min-height: 424px;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid rgba(226, 224, 214, .95);
+      border-radius: var(--radius-lg);
+      background: var(--card);
+      box-shadow: 0 7px 22px rgba(45, 66, 56, .04);
+      animation: cardIn .35s both;
+      transition: .25s ease;
+    }
+
+    .recipe-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 42px rgba(45, 66, 56, .11);
+    }
+
+    @keyframes cardIn { from { opacity: 0; transform: translateY(12px); } }
+
+    .card-visual {
+      position: relative;
+      height: 145px;
+      overflow: hidden;
+      background: var(--visual, #edf2e9);
+    }
+
+    .visual-shape {
+      position: absolute;
+      width: 175px;
+      height: 175px;
+      right: -46px;
+      bottom: -79px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.34);
+    }
+
+    .visual-shape.two {
+      width: 86px;
+      height: 86px;
+      left: -25px;
+      right: auto;
+      top: -34px;
+      bottom: auto;
+      border-radius: 24px;
+      transform: rotate(22deg);
+    }
+
+    .dish-emoji {
+      position: absolute;
+      left: 23px;
+      top: 24px;
+      font-size: 57px;
+      line-height: 1;
+      filter: drop-shadow(0 10px 10px rgba(68, 63, 40, .12));
+      transform: rotate(-4deg);
+    }
+
+    .time-pill {
+      position: absolute;
+      left: 21px;
+      bottom: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 27px;
+      padding: 0 10px;
+      border-radius: 999px;
+      color: #34433b;
+      background: rgba(255,255,255,.8);
+      backdrop-filter: blur(8px);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .time-pill svg { width: 12px; height: 12px; }
+
+    .match-badge {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 56px;
+      height: 56px;
+      display: grid;
+      place-items: center;
+      border: 2px solid rgba(255,255,255,.9);
+      border-radius: 50%;
+      color: var(--green);
+      background: rgba(255,255,255,.93);
+      box-shadow: 0 7px 19px rgba(47, 107, 80, .12);
+      font-size: 17px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .match-badge small { display: block; margin-top: 2px; font-size: 8px; font-weight: 700; letter-spacing: .04em; }
+
+    .favorite-button {
+      position: absolute;
+      top: 84px;
+      right: 23px;
+      width: 31px;
+      height: 31px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      color: #73827a;
+      background: rgba(255,255,255,.78);
+      cursor: pointer;
+      backdrop-filter: blur(5px);
+    }
+
+    .favorite-button svg { width: 16px; height: 16px; fill: transparent; }
+    .favorite-button.saved { color: var(--tomato); }
+    .favorite-button.saved svg { fill: currentColor; }
+
+    .card-body {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      padding: 19px 20px 18px;
+    }
+
+    .card-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+
+    .mini-tag {
+      padding: 4px 8px;
+      border-radius: 6px;
+      color: #738079;
+      background: #f4f3ed;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .card-title {
+      margin: 0;
+      font-family: "Songti SC", "STSong", serif;
+      font-size: 23px;
+      letter-spacing: -.025em;
+      line-height: 1.25;
+    }
+
+    .card-subtitle {
+      min-height: 38px;
+      margin: 7px 0 12px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .ingredient-status {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 7px;
+      border-radius: 6px;
+      color: #357251;
+      background: #edf5ef;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .status-pill.missing { color: #b55d3d; background: #fdf0e9; }
+
+    .card-footer {
+      display: flex;
+      gap: 9px;
+      align-items: center;
+      margin-top: auto;
+    }
+
+    .detail-button {
+      flex: 1;
+      min-height: 40px;
+      border: 1px solid #dfe3de;
+      border-radius: 11px;
+      color: var(--green);
+      background: #f8faf7;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 800;
+      transition: .18s ease;
+    }
+
+    .detail-button:hover { border-color: var(--green); background: var(--green-soft); }
+
+    .calorie {
+      flex: 0 0 auto;
+      color: #929d96;
+      font-size: 10px;
+      text-align: right;
+      line-height: 1.4;
+    }
+
+    .calorie strong { display: block; color: #5f6d65; font-size: 13px; }
+
+    .empty-state {
+      display: none;
+      padding: 64px 20px;
+      border: 1px dashed #cfd7d1;
+      border-radius: var(--radius-lg);
+      text-align: center;
+      background: rgba(255,255,255,.45);
+    }
+
+    .empty-state.visible { display: block; }
+    .empty-emoji { margin-bottom: 14px; font-size: 42px; }
+    .empty-state h3 { margin: 0 0 8px; font-size: 20px; }
+    .empty-state p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+
+    .modal-backdrop, .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 22px;
+      background: rgba(21, 33, 28, .48);
+      backdrop-filter: blur(5px);
+      opacity: 0;
+      visibility: hidden;
+      transition: .22s ease;
+    }
+
+    .modal-backdrop.open, .drawer-backdrop.open { opacity: 1; visibility: visible; }
+
+    .recipe-modal {
+      width: min(780px, 100%);
+      max-height: min(88vh, 850px);
+      overflow-y: auto;
+      border-radius: 26px;
+      background: var(--paper);
+      box-shadow: 0 28px 80px rgba(11, 27, 20, .28);
+      transform: translateY(18px) scale(.98);
+      transition: .24s ease;
+    }
+
+    .modal-backdrop.open .recipe-modal { transform: translateY(0) scale(1); }
+
+    .modal-hero {
+      position: relative;
+      min-height: 230px;
+      padding: 30px 34px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+      background: var(--modal-visual, #e6eee3);
+    }
+
+    .modal-hero::before {
+      content: "";
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      right: -70px;
+      top: -140px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,.55);
+      box-shadow: 0 0 0 45px rgba(255,255,255,.10), 0 0 0 90px rgba(255,255,255,.08);
+    }
+
+    .modal-dish {
+      position: absolute;
+      right: 11%;
+      top: 33px;
+      font-size: 105px;
+      transform: rotate(-4deg);
+      filter: drop-shadow(0 16px 16px rgba(47,55,42,.14));
+    }
+
+    .modal-title-wrap { position: relative; z-index: 2; max-width: 65%; }
+    .modal-kicker { margin-bottom: 9px; color: rgba(36,50,45,.68); font-size: 11px; font-weight: 900; letter-spacing: .12em; }
+
+    .modal-title {
+      margin: 0;
+      font-family: "Songti SC", "STSong", serif;
+      font-size: clamp(32px, 5vw, 46px);
+      line-height: 1.15;
+      letter-spacing: -.04em;
+    }
+
+    .modal-subtitle { margin: 8px 0 0; color: rgba(36,50,45,.72); font-size: 13px; }
+
+    .close-button {
+      position: absolute;
+      z-index: 5;
+      top: 18px;
+      right: 18px;
+      width: 39px;
+      height: 39px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      color: #3f4c46;
+      background: rgba(255,255,255,.72);
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      font-size: 25px;
+      line-height: 1;
+    }
+
+    .modal-content { padding: 28px 34px 34px; }
+
+    .modal-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .stat {
+      padding: 13px 10px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: white;
+      text-align: center;
+    }
+
+    .stat strong { display: block; color: var(--ink); font-size: 16px; }
+    .stat span { display: block; margin-top: 3px; color: #99a19c; font-size: 10px; }
+
+    .detail-grid { display: grid; grid-template-columns: .85fr 1.15fr; gap: 32px; }
+
+    .detail-heading {
+      margin: 0 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 17px;
+    }
+
+    .detail-heading span {
+      display: grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      color: var(--green);
+      background: var(--green-soft);
+      font-size: 12px;
+    }
+
+    .ingredient-list { margin: 0; padding: 0; list-style: none; }
+
+    .ingredient-list li {
+      min-height: 35px;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      border-bottom: 1px solid #ecebe5;
+      font-size: 13px;
+    }
+
+    .ingredient-list li:last-child { border-bottom: 0; }
+
+    .ingredient-list .have { color: var(--green); }
+    .ingredient-list .lack { color: var(--tomato); }
+    .ingredient-list small { color: #8d9791; }
+
+    .step-list { margin: 0; padding: 0; list-style: none; counter-reset: steps; }
+
+    .step-list li {
+      position: relative;
+      min-height: 43px;
+      padding: 0 0 16px 38px;
+      color: #59665f;
+      font-size: 13px;
+      line-height: 1.65;
+      counter-increment: steps;
+    }
+
+    .step-list li::before {
+      content: counter(steps);
+      position: absolute;
+      left: 0;
+      top: -1px;
+      width: 25px;
+      height: 25px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: white;
+      background: var(--green);
+      font-size: 10px;
+      font-weight: 900;
+    }
+
+    .modal-tip {
+      margin-top: 19px;
+      padding: 13px 15px;
+      border-left: 3px solid var(--gold);
+      border-radius: 2px 10px 10px 2px;
+      color: #766849;
+      background: #fbf4e4;
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+    .modal-actions { display: flex; gap: 10px; margin-top: 26px; }
+
+    .secondary-button {
+      min-height: 45px;
+      padding: 0 17px;
+      border: 1px solid #d9ddd9;
+      border-radius: 12px;
+      color: var(--ink);
+      background: white;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .drawer-backdrop {
+      justify-content: flex-end;
+      align-items: stretch;
+      padding: 0;
+    }
+
+    .shopping-drawer {
+      width: min(430px, 100%);
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: var(--paper);
+      box-shadow: -24px 0 60px rgba(20, 37, 29, .2);
+      transform: translateX(100%);
+      transition: .26s ease;
+    }
+
+    .drawer-backdrop.open .shopping-drawer { transform: translateX(0); }
+
+    .drawer-head {
+      padding: 27px 25px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .drawer-title { margin: 0; font-family: "Songti SC", "STSong", serif; font-size: 28px; }
+    .drawer-sub { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+
+    .drawer-content { flex: 1; overflow-y: auto; padding: 20px 25px; }
+
+    .shopping-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 0;
+      border-bottom: 1px solid #ebeae4;
+    }
+
+    .shopping-check {
+      appearance: none;
+      width: 21px;
+      height: 21px;
+      flex: 0 0 auto;
+      margin: 0;
+      border: 1.5px solid #b9c3bd;
+      border-radius: 6px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: .16s ease;
+    }
+
+    .shopping-check:checked { border-color: var(--green); background: var(--green); }
+    .shopping-check:checked::after { content: "✓"; color: white; font-size: 13px; line-height: 1; }
+
+    .shopping-name { flex: 1; font-size: 14px; font-weight: 700; transition: .16s ease; }
+    .shopping-item.completed .shopping-name { color: #9aa39d; text-decoration: line-through; }
+
+    .remove-shopping {
+      border: 0;
+      color: #a1aaa4;
+      background: transparent;
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    .drawer-empty { padding: 80px 20px; color: var(--muted); text-align: center; font-size: 14px; line-height: 1.8; }
+    .drawer-empty span { display: block; margin-bottom: 9px; font-size: 42px; }
+
+    .drawer-footer { padding: 19px 25px 25px; border-top: 1px solid var(--line); }
+    .drawer-footer .primary-button { width: 100%; }
+
+    .toast {
+      position: fixed;
+      z-index: 200;
+      left: 50%;
+      bottom: 30px;
+      padding: 11px 17px;
+      border-radius: 999px;
+      color: white;
+      background: #263b31;
+      box-shadow: 0 12px 30px rgba(20, 35, 28, .22);
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      transform: translate(-50%, 12px);
+      pointer-events: none;
+      transition: .2s ease;
+    }
+
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    .footer {
+      padding: 24px 0 36px;
+      border-top: 1px solid rgba(220, 221, 213, .8);
+      color: #8d9891;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0,0,0,0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; gap: 38px; padding-top: 30px; }
+      .hero-copy { max-width: 660px; }
+      .finder-card { max-width: 620px; }
+      .recipe-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 640px) {
+      .container { width: min(100% - 28px, 1160px); }
+      .nav { height: 70px; }
+      .nav .text-button span { display: none; }
+      .nav .text-button { width: 42px; padding: 0; justify-content: center; border-radius: 50%; }
+      .hero { padding-top: 25px; gap: 30px; }
+      h1 { font-size: clamp(42px, 14vw, 60px); }
+      .hero-copy { margin: 17px 0 22px; font-size: 15px; line-height: 1.75; }
+      .hero-proof { gap: 12px 20px; }
+      .finder-card { padding: 21px 17px; border-radius: 23px; }
+      .suggestion-box { left: 24px; right: 24px; top: 168px; }
+      .finder-options { align-items: flex-end; }
+      .primary-button { padding-inline: 15px; }
+      .results-section { padding-top: 12px; }
+      .section-head { align-items: start; }
+      .result-meta { display: none; }
+      .recipe-grid { grid-template-columns: 1fr; }
+      .recipe-card { min-height: 402px; }
+      .modal-backdrop { padding: 0; align-items: flex-end; }
+      .recipe-modal { max-height: 93vh; border-radius: 25px 25px 0 0; }
+      .modal-hero { min-height: 205px; padding: 25px 23px; }
+      .modal-dish { font-size: 82px; right: 8%; top: 42px; }
+      .modal-title-wrap { max-width: 72%; }
+      .modal-content { padding: 23px 22px 30px; }
+      .modal-stats { gap: 6px; }
+      .stat { padding: 10px 5px; }
+      .detail-grid { grid-template-columns: 1fr; gap: 26px; }
+      .modal-actions { flex-direction: column; }
+      .modal-actions button { width: 100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="container nav">
+    <button class="brand" id="brandHome" aria-label="拾味首页">
+      <span class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M12 21c-1.6-3.4-1.7-7.4-.4-10.9C13 6.7 15.8 4.1 20 3c.5 4.9-1 8.2-4.2 10.3-1.5 1-3.1 1.5-4.8 1.7"/>
+          <path d="M11.7 20.8C8 18.2 5.7 15 5 10.4c3.4.5 5.8 2 7.2 4.5"/>
+        </svg>
+      </span>
+      拾味
+    </button>
+    <div class="nav-actions">
+      <button class="text-button" id="jumpToRecipes">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M4 12h16M14 6l6 6-6 6"/>
+        </svg>
+        <span>看看做什么</span>
+      </button>
+      <button class="icon-button" id="openShopping" aria-label="打开购物清单">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M5 6h2l1.4 9.2a2 2 0 0 0 2 1.7h7.8a2 2 0 0 0 1.9-1.4L22 9H8"/>
+          <circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/>
+        </svg>
+        <span class="badge-count" id="shoppingCount">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="container hero">
+      <div>
+        <div class="eyebrow">FROM FRIDGE TO TABLE</div>
+        <h1>不浪费，<br>也能<em>好好吃饭</em></h1>
+        <p class="hero-copy">告诉我冰箱里有什么。拾味会算清食材匹配度，优先推荐少买甚至不用再买的家常菜。</p>
+        <div class="hero-proof">
+          <div class="proof-item">
+            <span class="proof-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m5 12 4 4L19 6"/></svg>
+            </span>
+            已有食材优先
+          </div>
+          <div class="proof-item">
+            <span class="proof-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg>
+            </span>
+            看清所需时间
+          </div>
+          <div class="proof-item">
+            <span class="proof-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V9m5 10V5m5 14v-7m5 7V8"/></svg>
+            </span>
+            缺什么一目了然
+          </div>
+        </div>
+      </div>
+
+      <aside class="finder-card" aria-labelledby="finderTitle">
+        <div class="finder-heading">
+          <div>
+            <h2 class="finder-title" id="finderTitle">我的现有食材</h2>
+            <p class="finder-hint">输入后按回车添加，也可以点下面的常用食材</p>
+          </div>
+          <span class="fresh-dot" aria-hidden="true"></span>
+        </div>
+        <div class="input-shell" id="inputShell">
+          <div class="chips" id="chips">
+            <label class="sr-only" for="ingredientInput">添加食材</label>
+            <input class="ingredient-input" id="ingredientInput" placeholder="例如：番茄、鸡蛋、土豆" autocomplete="off">
+          </div>
+        </div>
+        <div class="suggestion-box" id="suggestions" role="listbox"></div>
+        <div class="quick-row" id="quickIngredients">
+          <span class="quick-label">常用</span>
+        </div>
+        <div class="finder-options">
+          <label class="pantry-toggle">
+            <input type="checkbox" id="pantryToggle" checked>
+            <span class="switch" aria-hidden="true"></span>
+            默认已有油盐酱醋
+          </label>
+          <button class="primary-button" id="findRecipes">开始配菜 →</button>
+        </div>
+      </aside>
+    </section>
+
+    <section class="container results-section" id="resultsSection" aria-live="polite">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">SMART MATCH</div>
+          <h2 class="section-title">今晚可以这样吃</h2>
+        </div>
+        <div class="result-meta">为你的食材找到 <strong id="resultCount">0</strong> 道菜</div>
+      </div>
+      <div class="filter-bar" id="filterBar" aria-label="菜谱筛选">
+        <button class="filter-button active" data-filter="all">为你推荐</button>
+        <button class="filter-button" data-filter="fast">20 分钟内</button>
+        <button class="filter-button" data-filter="perfect">几乎不用买</button>
+        <button class="filter-button" data-filter="saved">我的收藏</button>
+      </div>
+      <div class="recipe-grid" id="recipeGrid"></div>
+      <div class="empty-state" id="emptyState">
+        <div class="empty-emoji">🥕</div>
+        <h3 id="emptyTitle">先告诉我你有哪些食材</h3>
+        <p id="emptyCopy">哪怕只有鸡蛋和一把葱，也能开始搭配。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container footer">
+    拾味 · 让冰箱里的每一样食材都有去处
+  </footer>
+
+  <div class="modal-backdrop" id="recipeModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <article class="recipe-modal" id="modalArticle">
+      <div class="modal-hero" id="modalHero">
+        <span class="modal-dish" id="modalDish">🍳</span>
+        <button class="close-button" data-close="recipeModal" aria-label="关闭菜谱详情">×</button>
+        <div class="modal-title-wrap">
+          <div class="modal-kicker">TODAY'S RECIPE</div>
+          <h2 class="modal-title" id="modalTitle"></h2>
+          <p class="modal-subtitle" id="modalSubtitle"></p>
+        </div>
+      </div>
+      <div class="modal-content">
+        <div class="modal-stats" id="modalStats"></div>
+        <div class="detail-grid">
+          <section>
+            <h3 class="detail-heading"><span>材</span>食材清单</h3>
+            <ul class="ingredient-list" id="modalIngredients"></ul>
+          </section>
+          <section>
+            <h3 class="detail-heading"><span>做</span>简单做法</h3>
+            <ol class="step-list" id="modalSteps"></ol>
+            <div class="modal-tip" id="modalTip"></div>
+          </section>
+        </div>
+        <div class="modal-actions">
+          <button class="primary-button" id="addMissingButton">把缺的加入购物清单</button>
+          <button class="secondary-button" id="modalFavoriteButton">♡ 收藏这道菜</button>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <div class="drawer-backdrop" id="shoppingBackdrop" role="dialog" aria-modal="true" aria-labelledby="shoppingTitle">
+    <aside class="shopping-drawer">
+      <div class="drawer-head">
+        <div>
+          <h2 class="drawer-title" id="shoppingTitle">购物清单</h2>
+          <p class="drawer-sub">缺什么买什么，不多带一样</p>
+        </div>
+        <button class="icon-button" data-close="shoppingBackdrop" aria-label="关闭购物清单">×</button>
+      </div>
+      <div class="drawer-content" id="shoppingContent"></div>
+      <div class="drawer-footer">
+        <button class="primary-button" id="clearCompleted">清除已买项目</button>
+      </div>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="recipes-data.js"></script>
+  <script>
+    const recipes = [
+      {
+        id: "tomato-egg",
+        title: "番茄炒鸡蛋",
+        subtitle: "酸甜汁水裹住蓬松鸡蛋，是永远不会出错的一盘家常味。",
+        emoji: "🍅",
+        visual: "#f7e2d4",
+        minutes: 12,
+        difficulty: "家常",
+        calories: 286,
+        tags: ["新手友好", "一锅出"],
+        ingredients: [
+          { name: "番茄", amount: "2 个" },
+          { name: "鸡蛋", amount: "3 个" },
+          { name: "小葱", amount: "1 根", optional: true }
+        ],
+        seasonings: ["食用油", "盐", "白糖"],
+        steps: [
+          "番茄切块，鸡蛋加一小撮盐打散，小葱切葱花。",
+          "锅烧热后放油，倒入蛋液，凝固成块后立刻盛出。",
+          "原锅炒软番茄，加少许糖和盐，让汁水充分释放。",
+          "倒回鸡蛋快速翻匀，撒葱花出锅。"
+        ],
+        tip: "鸡蛋不要炒老，刚凝固就盛出，最后回锅会更嫩。"
+      },
+      {
+        id: "potato-pepper",
+        title: "青椒土豆丝",
+        subtitle: "清脆爽口的下饭快手菜，土豆泡水后口感更利落。",
+        emoji: "🥔",
+        visual: "#e8ead2",
+        minutes: 18,
+        difficulty: "新手友好",
+        calories: 214,
+        tags: ["清爽", "高匹配"],
+        ingredients: [
+          { name: "土豆", amount: "2 个" },
+          { name: "青椒", amount: "1 个" },
+          { name: "大蒜", amount: "2 瓣" }
+        ],
+        seasonings: ["食用油", "盐", "香醋"],
+        steps: [
+          "土豆去皮切细丝，用清水冲去表面淀粉并沥干。",
+          "青椒切丝，大蒜拍碎切末。",
+          "热锅倒油，下蒜末炒香，放入土豆丝大火翻炒。",
+          "加入青椒、盐和少许醋，再炒约 1 分钟即可。"
+        ],
+        tip: "全程大火快炒，土豆丝才脆；醋沿锅边淋入香气更足。"
+      },
+      {
+        id: "egg-fried-rice",
+        title: "黄金蛋炒饭",
+        subtitle: "剩米饭的体面归宿，十几分钟就能端上一盘热气腾腾。",
+        emoji: "🍚",
+        visual: "#f4ebc9",
+        minutes: 15,
+        difficulty: "新手友好",
+        calories: 438,
+        tags: ["剩饭利用", "一锅出"],
+        ingredients: [
+          { name: "米饭", amount: "1 碗" },
+          { name: "鸡蛋", amount: "2 个" },
+          { name: "胡萝卜", amount: "半根", optional: true },
+          { name: "小葱", amount: "1 根", optional: true }
+        ],
+        seasonings: ["食用油", "盐", "生抽"],
+        steps: [
+          "隔夜米饭提前拨散，鸡蛋打散，胡萝卜切小丁。",
+          "热锅放油，下蛋液快速炒散后盛出。",
+          "原锅放米饭，大火炒到颗粒分明，再放胡萝卜。",
+          "倒回鸡蛋，加盐和少许生抽，撒葱花炒匀。"
+        ],
+        tip: "没有隔夜饭时，把新米饭摊开放凉，也能减少粘连。"
+      },
+      {
+        id: "tomato-noodle",
+        title: "番茄鸡蛋面",
+        subtitle: "浓稠番茄汤底配滑嫩鸡蛋，一碗就照顾到胃和心情。",
+        emoji: "🍜",
+        visual: "#f6dfd2",
+        minutes: 18,
+        difficulty: "新手友好",
+        calories: 465,
+        tags: ["一人食", "汤面"],
+        ingredients: [
+          { name: "面条", amount: "1 人份" },
+          { name: "番茄", amount: "2 个" },
+          { name: "鸡蛋", amount: "2 个" },
+          { name: "小葱", amount: "1 根", optional: true }
+        ],
+        seasonings: ["食用油", "盐", "生抽"],
+        steps: [
+          "番茄切小块，鸡蛋打散，锅中放油将鸡蛋炒熟盛出。",
+          "原锅炒番茄，按压出汁后加入两碗热水。",
+          "水沸后下面条，按包装时间煮熟。",
+          "放回鸡蛋，用盐和生抽调味，撒葱花。"
+        ],
+        tip: "想汤更浓，番茄先加一点盐炒，出汁会更快。"
+      },
+      {
+        id: "garlic-broccoli",
+        title: "蒜蓉西兰花",
+        subtitle: "颜色翠绿、蒜香清爽，简单焯炒就能保住脆嫩口感。",
+        emoji: "🥦",
+        visual: "#dcebd7",
+        minutes: 10,
+        difficulty: "新手友好",
+        calories: 132,
+        tags: ["低卡", "素食"],
+        ingredients: [
+          { name: "西兰花", amount: "1 颗" },
+          { name: "大蒜", amount: "3 瓣" }
+        ],
+        seasonings: ["食用油", "盐", "蚝油"],
+        steps: [
+          "西兰花掰小朵，用淡盐水浸泡后洗净。",
+          "水开后放一小撮盐，西兰花焯 45 秒捞出。",
+          "锅中放油，小火炒香蒜末。",
+          "倒入西兰花大火翻炒，加盐和少许蚝油。"
+        ],
+        tip: "焯水不要超过一分钟，捞出后无需过凉也能保持脆嫩。"
+      },
+      {
+        id: "mushroom-greens",
+        title: "香菇青菜",
+        subtitle: "菌菇的鲜和青菜的嫩互相成全，清清爽爽却很有味道。",
+        emoji: "🥬",
+        visual: "#dfead9",
+        minutes: 16,
+        difficulty: "新手友好",
+        calories: 146,
+        tags: ["清淡", "素食"],
+        ingredients: [
+          { name: "香菇", amount: "6 朵" },
+          { name: "青菜", amount: "1 把" },
+          { name: "大蒜", amount: "2 瓣" }
+        ],
+        seasonings: ["食用油", "盐", "蚝油"],
+        steps: [
+          "香菇切片，青菜洗净沥水，大蒜切末。",
+          "热锅放油，蒜末炒香后放香菇炒软。",
+          "加入青菜，大火炒至叶片刚刚塌软。",
+          "加盐和少许蚝油，翻匀出锅。"
+        ],
+        tip: "香菇先单独炒出香味，再放青菜，避免青菜出水过多。"
+      },
+      {
+        id: "mapo-tofu",
+        title: "家常麻婆豆腐",
+        subtitle: "麻、辣、鲜、香都裹在嫩豆腐上，拌饭尤其满足。",
+        emoji: "🌶️",
+        visual: "#f3d7cf",
+        minutes: 22,
+        difficulty: "进阶一点",
+        calories: 352,
+        tags: ["下饭", "川味"],
+        ingredients: [
+          { name: "豆腐", amount: "1 盒" },
+          { name: "肉末", amount: "80 克" },
+          { name: "大蒜", amount: "2 瓣" },
+          { name: "小葱", amount: "1 根", optional: true }
+        ],
+        seasonings: ["豆瓣酱", "花椒粉", "生抽", "淀粉", "食用油"],
+        steps: [
+          "豆腐切块，在淡盐水中浸泡 5 分钟后沥干。",
+          "锅中放油，把肉末炒散，加入蒜末和豆瓣酱炒出红油。",
+          "加一碗热水和生抽，轻轻放入豆腐煮 5 分钟。",
+          "分两次淋入水淀粉勾芡，出锅前撒花椒粉和葱花。"
+        ],
+        tip: "推豆腐时用锅铲背面轻推，能减少豆腐碎裂。"
+      },
+      {
+        id: "fish-eggplant",
+        title: "鱼香茄子",
+        subtitle: "没有鱼，也有酸甜咸鲜的“鱼香”；茄子吸饱酱汁特别下饭。",
+        emoji: "🍆",
+        visual: "#e8dbed",
+        minutes: 28,
+        difficulty: "进阶一点",
+        calories: 346,
+        tags: ["下饭", "川味"],
+        ingredients: [
+          { name: "茄子", amount: "2 根" },
+          { name: "肉末", amount: "80 克" },
+          { name: "大蒜", amount: "3 瓣" },
+          { name: "生姜", amount: "1 小块" },
+          { name: "小葱", amount: "1 根", optional: true }
+        ],
+        seasonings: ["豆瓣酱", "生抽", "香醋", "白糖", "淀粉", "食用油"],
+        steps: [
+          "茄子切条，撒少许盐静置 10 分钟后挤去水分。",
+          "生抽、醋、糖、淀粉和半碗清水调成鱼香汁。",
+          "锅中多放一点油，将茄子煎软后盛出。",
+          "炒香肉末、姜蒜和豆瓣酱，倒回茄子，淋鱼香汁收浓。"
+        ],
+        tip: "茄子提前用盐出水，既能少吸油，也更容易入味。"
+      },
+      {
+        id: "cola-wings",
+        title: "可乐鸡翅",
+        subtitle: "咸甜油亮的懒人菜，几乎只要把食材放进锅里。",
+        emoji: "🍗",
+        visual: "#efd9c3",
+        minutes: 32,
+        difficulty: "新手友好",
+        calories: 486,
+        tags: ["咸甜", "下饭"],
+        ingredients: [
+          { name: "鸡翅", amount: "8 个" },
+          { name: "可乐", amount: "330 毫升" },
+          { name: "生姜", amount: "3 片" }
+        ],
+        seasonings: ["生抽", "料酒", "食用油"],
+        steps: [
+          "鸡翅两面划两刀，冷水下锅焯水后擦干。",
+          "锅中放少量油，将鸡翅两面煎到微黄。",
+          "放入姜片，倒入可乐、生抽和料酒。",
+          "中小火煮 15 分钟，最后开大火收浓汤汁。"
+        ],
+        tip: "可乐已经很甜，不需要额外放糖；收汁时要勤翻动。"
+      },
+      {
+        id: "chicken-broccoli",
+        title: "蒜香鸡胸西兰花",
+        subtitle: "高蛋白又不柴的一套组合，适合想吃得轻盈的晚上。",
+        emoji: "🍱",
+        visual: "#dce8da",
+        minutes: 20,
+        difficulty: "新手友好",
+        calories: 318,
+        tags: ["高蛋白", "低卡"],
+        ingredients: [
+          { name: "鸡胸肉", amount: "1 块" },
+          { name: "西兰花", amount: "半颗" },
+          { name: "大蒜", amount: "3 瓣" }
+        ],
+        seasonings: ["生抽", "黑胡椒", "淀粉", "食用油"],
+        steps: [
+          "鸡胸逆纹切片，加生抽、黑胡椒和少许淀粉腌 10 分钟。",
+          "西兰花掰小朵焯水，大蒜切末。",
+          "热锅刷薄油，将鸡胸煎至两面变白后盛出。",
+          "炒香蒜末，加入鸡胸和西兰花翻匀，补少许盐。"
+        ],
+        tip: "鸡胸腌时加一点淀粉，能锁住水分，煎出来更嫩。"
+      },
+      {
+        id: "tofu-egg-soup",
+        title: "豆腐煎蛋汤",
+        subtitle: "煎蛋让汤色奶白，豆腐柔软，冷天喝一碗很舒服。",
+        emoji: "🥣",
+        visual: "#f1e9cf",
+        minutes: 16,
+        difficulty: "新手友好",
+        calories: 245,
+        tags: ["热汤", "清淡"],
+        ingredients: [
+          { name: "豆腐", amount: "半盒" },
+          { name: "鸡蛋", amount: "2 个" },
+          { name: "小葱", amount: "1 根", optional: true }
+        ],
+        seasonings: ["食用油", "盐", "白胡椒"],
+        steps: [
+          "豆腐切小块，鸡蛋直接打入热油锅中煎至两面金黄。",
+          "用锅铲把煎蛋分成几块，倒入两碗开水。",
+          "大火煮 5 分钟，汤汁逐渐变白。",
+          "放入豆腐再煮 3 分钟，加盐和白胡椒调味。"
+        ],
+        tip: "一定要加热水，汤色更容易煮得奶白。"
+      },
+      {
+        id: "shrimp-melon",
+        title: "冬瓜虾仁汤",
+        subtitle: "清甜冬瓜配上弹嫩虾仁，喝起来轻盈又鲜。",
+        emoji: "🦐",
+        visual: "#dcebe8",
+        minutes: 20,
+        difficulty: "新手友好",
+        calories: 168,
+        tags: ["低卡", "热汤"],
+        ingredients: [
+          { name: "冬瓜", amount: "300 克" },
+          { name: "虾仁", amount: "120 克" },
+          { name: "生姜", amount: "2 片" }
+        ],
+        seasonings: ["盐", "白胡椒", "香油"],
+        steps: [
+          "冬瓜去皮切薄片，虾仁去虾线。",
+          "锅中加水和姜片煮开，放冬瓜煮到半透明。",
+          "放入虾仁，煮到颜色变红卷曲。",
+          "加盐、白胡椒和几滴香油即可。"
+        ],
+        tip: "虾仁最后放，煮一到两分钟就够，久煮会失去弹性。"
+      },
+      {
+        id: "hand-cabbage",
+        title: "手撕包菜",
+        subtitle: "不切只撕，边缘更容易挂汁；脆甜里带着一点微辣。",
+        emoji: "🥬",
+        visual: "#e3ecd8",
+        minutes: 14,
+        difficulty: "新手友好",
+        calories: 156,
+        tags: ["快手", "下饭"],
+        ingredients: [
+          { name: "包菜", amount: "半颗" },
+          { name: "大蒜", amount: "3 瓣" },
+          { name: "干辣椒", amount: "2 个", optional: true }
+        ],
+        seasonings: ["食用油", "盐", "生抽", "香醋"],
+        steps: [
+          "包菜撕成大片，洗净后甩干水分，大蒜切片。",
+          "锅烧到微微冒烟，放油和蒜片、干辣椒爆香。",
+          "倒入包菜，大火快速翻炒。",
+          "沿锅边淋入生抽和醋，加盐，炒至叶软梗脆。"
+        ],
+        tip: "包菜一定沥干水，锅够热才能炒出焦香而不是水煮味。"
+      },
+      {
+        id: "cucumber-egg",
+        title: "黄瓜炒鸡蛋",
+        subtitle: "清爽黄瓜配嫩鸡蛋，十分钟完成，夏天尤其适合。",
+        emoji: "🥒",
+        visual: "#e1efdf",
+        minutes: 10,
+        difficulty: "新手友好",
+        calories: 224,
+        tags: ["清爽", "快手"],
+        ingredients: [
+          { name: "黄瓜", amount: "1 根" },
+          { name: "鸡蛋", amount: "3 个" },
+          { name: "大蒜", amount: "1 瓣", optional: true }
+        ],
+        seasonings: ["食用油", "盐"],
+        steps: [
+          "黄瓜切菱形片，鸡蛋加少许盐打散。",
+          "热锅放油，鸡蛋炒至刚凝固后盛出。",
+          "锅中放蒜末和黄瓜，大火翻炒约 1 分钟。",
+          "倒回鸡蛋，加盐快速翻匀后出锅。"
+        ],
+        tip: "黄瓜不要炒久，保留脆感比完全入味更好吃。"
+      },
+      {
+        id: "pumpkin-porridge",
+        title: "南瓜小米粥",
+        subtitle: "南瓜自然清甜，小米软糯，早上或夜宵都很温柔。",
+        emoji: "🎃",
+        visual: "#f1dfc1",
+        minutes: 35,
+        difficulty: "新手友好",
+        calories: 238,
+        tags: ["早餐", "软糯"],
+        ingredients: [
+          { name: "南瓜", amount: "250 克" },
+          { name: "小米", amount: "半碗" }
+        ],
+        seasonings: [],
+        steps: [
+          "小米淘洗后浸泡 10 分钟，南瓜去皮切小块。",
+          "锅中加入约 5 碗水，放入小米煮开。",
+          "转小火煮 15 分钟后加入南瓜。",
+          "继续煮到南瓜软烂、粥体浓稠，期间偶尔搅拌。"
+        ],
+        tip: "南瓜切小一点更容易煮化，让粥更香甜。"
+      },
+      {
+        id: "carrot-pork",
+        title: "胡萝卜炒肉片",
+        subtitle: "家常又稳妥的组合，胡萝卜吸足肉香，颜色也讨喜。",
+        emoji: "🥕",
+        visual: "#f3dfcd",
+        minutes: 22,
+        difficulty: "家常",
+        calories: 376,
+        tags: ["下饭", "家常"],
+        ingredients: [
+          { name: "胡萝卜", amount: "1 根" },
+          { name: "猪肉", amount: "150 克" },
+          { name: "大蒜", amount: "2 瓣" }
+        ],
+        seasonings: ["生抽", "淀粉", "料酒", "食用油", "盐"],
+        steps: [
+          "猪肉切薄片，加生抽、料酒和淀粉腌 10 分钟。",
+          "胡萝卜切薄片，大蒜切片。",
+          "热锅放油，将肉片滑炒变色后盛出。",
+          "炒香蒜片和胡萝卜，加少许水焖软，再倒回肉片调味。"
+        ],
+        tip: "胡萝卜用少量水焖一下，比一直干炒更容易熟透。"
+      },
+      {
+        id: "tomato-potato-soup",
+        title: "番茄土豆浓汤",
+        subtitle: "不加奶油也浓郁，酸甜番茄和绵软土豆很合拍。",
+        emoji: "🍲",
+        visual: "#f1dacd",
+        minutes: 28,
+        difficulty: "新手友好",
+        calories: 196,
+        tags: ["素食", "热汤"],
+        ingredients: [
+          { name: "番茄", amount: "2 个" },
+          { name: "土豆", amount: "1 个" },
+          { name: "洋葱", amount: "半个", optional: true }
+        ],
+        seasonings: ["食用油", "盐", "黑胡椒"],
+        steps: [
+          "番茄和土豆切小块，洋葱切丁。",
+          "锅中放少许油，将洋葱炒香后放番茄炒出汁。",
+          "加入土豆和两碗水，煮 15 分钟至土豆软烂。",
+          "用勺子压碎部分土豆，加盐和黑胡椒调味。"
+        ],
+        tip: "压碎一部分土豆就能让汤自然变浓，不用额外勾芡。"
+      },
+      {
+        id: "oat-milk",
+        title: "香蕉牛奶燕麦",
+        subtitle: "不用开火的轻早餐，香蕉就是天然甜味来源。",
+        emoji: "🥛",
+        visual: "#f1ead4",
+        minutes: 8,
+        difficulty: "零难度",
+        calories: 326,
+        tags: ["早餐", "不用开火"],
+        ingredients: [
+          { name: "燕麦", amount: "40 克" },
+          { name: "牛奶", amount: "250 毫升" },
+          { name: "香蕉", amount: "1 根" }
+        ],
+        seasonings: [],
+        steps: [
+          "香蕉切一半压成泥，另一半切片。",
+          "燕麦、牛奶和香蕉泥放入碗中拌匀。",
+          "静置 5 分钟，或微波加热 1 分钟后拌匀。",
+          "表面铺上香蕉片即可。"
+        ],
+        tip: "燕麦放久一点会更软；想更饱腹可加一勺花生酱。"
+      },
+      {
+        id: "avocado-toast",
+        title: "牛油果鸡蛋吐司",
+        subtitle: "软糯牛油果和溏心蛋叠在烤吐司上，简单也足够认真。",
+        emoji: "🥑",
+        visual: "#e1e8cf",
+        minutes: 12,
+        difficulty: "新手友好",
+        calories: 408,
+        tags: ["早餐", "高蛋白"],
+        ingredients: [
+          { name: "吐司", amount: "2 片" },
+          { name: "牛油果", amount: "1 个" },
+          { name: "鸡蛋", amount: "1 个" }
+        ],
+        seasonings: ["盐", "黑胡椒"],
+        steps: [
+          "吐司放入平底锅或烤面包机，烤到表面酥脆。",
+          "牛油果压成泥，加盐和黑胡椒拌匀。",
+          "煎一个鸡蛋，喜欢溏心就盖上锅盖焖 1 分钟。",
+          "牛油果泥抹在吐司上，放煎蛋即可。"
+        ],
+        tip: "牛油果挤几滴柠檬汁，可以减缓氧化变色。"
+      }
+    ];
+
+    recipes.push(...(window.SHIWEI_EXTRA_RECIPES || []));
+
+    const aliases = {
+      "西红柿": "番茄", "小番茄": "番茄",
+      "马铃薯": "土豆", "洋芋": "土豆",
+      "鸡子": "鸡蛋", "蛋": "鸡蛋",
+      "葱": "小葱", "香葱": "小葱",
+      "蒜": "大蒜", "蒜头": "大蒜", "蒜瓣": "大蒜",
+      "姜": "生姜", "姜片": "生姜",
+      "菜花": "西兰花", "青花菜": "西兰花",
+      "嫩豆腐": "豆腐", "老豆腐": "豆腐", "内酯豆腐": "豆腐",
+      "蘑菇": "香菇", "鲜香菇": "香菇",
+      "上海青": "青菜", "小白菜": "青菜", "油菜": "青菜",
+      "圆白菜": "包菜", "卷心菜": "包菜",
+      "鸡胸": "鸡胸肉", "鸡胸脯肉": "鸡胸肉",
+      "虾": "虾仁", "鲜虾": "虾仁",
+      "米": "米饭", "剩米饭": "米饭", "剩饭": "米饭",
+      "挂面": "面条", "拉面": "面条", "面": "面条",
+      "土豆丝": "土豆", "番茄酱": "番茄",
+      "小米粥": "小米", "南瓜粥": "南瓜",
+      "面包": "吐司", "方包": "吐司",
+      "肉": "猪肉", "猪里脊": "猪肉", "里脊肉": "猪肉",
+      "排骨": "猪肉", "肉片": "猪肉", "肉末": "肉末",
+      "鸡中翅": "鸡翅", "翅中": "鸡翅",
+      "鸡蛋液": "鸡蛋", "小个土豆": "土豆", "马铃薯块": "土豆",
+      "洋葱头": "洋葱", "紫洋葱": "洋葱", "白洋葱": "洋葱",
+      "鸡腿肉": "鸡腿", "琵琶腿": "鸡腿",
+      "鲜香菇": "香菇", "干香菇": "香菇",
+      "猪五花": "猪肉", "五花肉": "猪肉", "里脊": "猪肉",
+      "虾子": "虾仁", "大虾": "虾仁",
+      "西兰花球": "西兰花", "西蓝花": "西兰花",
+      "金针菇": "香菇", "口蘑": "香菇",
+      "莲菜": "莲藕", "藕": "莲藕",
+      "冬瓜子": "冬瓜", "鲈鱼片": "鲈鱼",
+      "小米椒": "小米辣", "朝天椒": "小米辣",
+      "挂面": "面条", "细面": "面条", "宽面": "面条",
+      "大米": "米饭", "白米": "米饭", "米": "米饭",
+      "水饺皮": "饺子皮", "云吞皮": "饺子皮",
+      "粉丝段": "粉丝", "红薯粉条": "粉条",
+      "芝士片": "芝士", "奶酪": "芝士",
+      "皮蛋": "皮蛋", "松花蛋": "皮蛋"
+    };
+
+    const pantryItems = ["食用油", "盐", "白糖", "生抽", "老抽", "香醋", "醋", "蚝油", "料酒", "淀粉", "黑胡椒", "白胡椒", "香油", "花椒粉", "豆瓣酱"];
+    const quickIngredients = ["番茄", "鸡蛋", "土豆", "青椒", "豆腐", "面条", "米饭", "鸡翅", "西兰花", "香菇", "猪肉", "小葱"];
+    const allIngredientNames = [...new Set([
+      ...recipes.flatMap(recipe => [...recipe.ingredients.map(item => item.name), ...recipe.seasonings]),
+      ...Object.keys(aliases)
+    ])].sort((a, b) => a.localeCompare(b, "zh-CN"));
+
+    let availableIngredients = ["番茄", "鸡蛋", "土豆"];
+    let activeFilter = "all";
+    let currentRecipeId = null;
+    let currentResults = [];
+    let savedRecipes = readLocalStorage("shiwei-saved", []);
+    let shoppingList = readLocalStorage("shiwei-shopping", []);
+    let toastTimer;
+
+    const refs = {
+      chips: document.getElementById("chips"),
+      input: document.getElementById("ingredientInput"),
+      suggestions: document.getElementById("suggestions"),
+      quickIngredients: document.getElementById("quickIngredients"),
+      findButton: document.getElementById("findRecipes"),
+      pantryToggle: document.getElementById("pantryToggle"),
+      grid: document.getElementById("recipeGrid"),
+      emptyState: document.getElementById("emptyState"),
+      emptyTitle: document.getElementById("emptyTitle"),
+      emptyCopy: document.getElementById("emptyCopy"),
+      count: document.getElementById("resultCount"),
+      filterBar: document.getElementById("filterBar"),
+      recipeModal: document.getElementById("recipeModal"),
+      modalArticle: document.getElementById("modalArticle"),
+      modalTitle: document.getElementById("modalTitle"),
+      modalSubtitle: document.getElementById("modalSubtitle"),
+      modalDish: document.getElementById("modalDish"),
+      modalHero: document.getElementById("modalHero"),
+      modalStats: document.getElementById("modalStats"),
+      modalIngredients: document.getElementById("modalIngredients"),
+      modalSteps: document.getElementById("modalSteps"),
+      modalTip: document.getElementById("modalTip"),
+      addMissingButton: document.getElementById("addMissingButton"),
+      modalFavoriteButton: document.getElementById("modalFavoriteButton"),
+      shoppingBackdrop: document.getElementById("shoppingBackdrop"),
+      shoppingContent: document.getElementById("shoppingContent"),
+      shoppingCount: document.getElementById("shoppingCount"),
+      toast: document.getElementById("toast")
+    };
+
+    function readLocalStorage(key, fallback) {
+      try {
+        const value = JSON.parse(localStorage.getItem(key));
+        return Array.isArray(value) ? value : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function writeLocalStorage(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+    }
+
+    function normalizeIngredient(raw) {
+      const cleaned = raw.trim().replace(/[，、;；/]/g, " ").replace(/\s+/g, " ");
+      return aliases[cleaned] || cleaned;
+    }
+
+    function addIngredients(raw) {
+      const normalized = String(raw)
+        .split(/[\s,，、;；/]+/)
+        .map(normalizeIngredient)
+        .filter(Boolean);
+      let added = 0;
+      normalized.forEach(item => {
+        if (!availableIngredients.includes(item)) {
+          availableIngredients.push(item);
+          added += 1;
+        }
+      });
+      refs.input.value = "";
+      renderChips();
+      hideSuggestions();
+      if (added) renderRecipes();
+    }
+
+    function removeIngredient(name) {
+      availableIngredients = availableIngredients.filter(item => item !== name);
+      renderChips();
+      renderRecipes();
+    }
+
+    function renderChips() {
+      refs.chips.querySelectorAll(".ingredient-chip").forEach(element => element.remove());
+      availableIngredients.forEach(name => {
+        const chip = document.createElement("span");
+        chip.className = "ingredient-chip";
+        chip.innerHTML = `${escapeHtml(name)}<button type="button" aria-label="移除${escapeHtml(name)}">×</button>`;
+        chip.querySelector("button").addEventListener("click", () => removeIngredient(name));
+        refs.chips.insertBefore(chip, refs.input);
+      });
+    }
+
+    function renderQuickIngredients() {
+      quickIngredients.forEach(name => {
+        const button = document.createElement("button");
+        button.className = "quick-chip";
+        button.type = "button";
+        button.textContent = `+ ${name}`;
+        button.addEventListener("click", () => addIngredients(name));
+        refs.quickIngredients.appendChild(button);
+      });
+    }
+
+    function showSuggestions(query) {
+      const normalizedQuery = normalizeIngredient(query);
+      const matches = allIngredientNames
+        .filter(name => !availableIngredients.includes(name) && name.includes(normalizedQuery))
+        .slice(0, 6);
+      refs.suggestions.innerHTML = "";
+      if (!normalizedQuery || matches.length === 0) {
+        hideSuggestions();
+        return;
+      }
+      matches.forEach(name => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "suggestion-item";
+        button.setAttribute("role", "option");
+        button.innerHTML = `<span>${escapeHtml(name)}</span><small>添加</small>`;
+        button.addEventListener("mousedown", event => {
+          event.preventDefault();
+          addIngredients(name);
+        });
+        refs.suggestions.appendChild(button);
+      });
+      refs.suggestions.classList.add("visible");
+    }
+
+    function hideSuggestions() {
+      refs.suggestions.classList.remove("visible");
+    }
+
+    function ingredientIsAvailable(name) {
+      if (availableIngredients.includes(name)) return true;
+      if (refs.pantryToggle.checked && pantryItems.includes(name)) return true;
+      return false;
+    }
+
+    function getRecipeMatch(recipe) {
+      const mainIngredients = recipe.ingredients;
+      const requiredMain = mainIngredients.filter(item => !item.optional);
+      const availableMain = requiredMain.filter(item => ingredientIsAvailable(item.name));
+      const availableOptional = mainIngredients.filter(item => item.optional && ingredientIsAvailable(item.name));
+      const matchedSeasonings = recipe.seasonings.filter(ingredientIsAvailable);
+      const mainRatio = requiredMain.length ? availableMain.length / requiredMain.length : 1;
+      const seasoningRatio = recipe.seasonings.length ? matchedSeasonings.length / recipe.seasonings.length : 1;
+      let score = Math.round(mainRatio * 88 + seasoningRatio * 12);
+      if (availableOptional.length) score = Math.min(100, score + 2 * availableOptional.length);
+      const missing = [
+        ...requiredMain.filter(item => !ingredientIsAvailable(item.name)).map(item => item.name),
+        ...recipe.seasonings.filter(item => !ingredientIsAvailable(item))
+      ];
+      return {
+        score: availableMain.length ? score : 0,
+        availableMain,
+        missing,
+        hasMainMatch: availableMain.length > 0
+      };
+    }
+
+    function getResults() {
+      return recipes
+        .map(recipe => ({ ...recipe, match: getRecipeMatch(recipe) }))
+        .filter(recipe => recipe.match.hasMainMatch)
+        .sort((a, b) => {
+          if (b.match.score !== a.match.score) return b.match.score - a.match.score;
+          if (a.match.missing.length !== b.match.missing.length) return a.match.missing.length - b.match.missing.length;
+          return a.minutes - b.minutes;
+        });
+    }
+
+    function filterResults(results) {
+      if (activeFilter === "fast") return results.filter(recipe => recipe.minutes <= 20);
+      if (activeFilter === "perfect") return results.filter(recipe => recipe.match.missing.filter(item => !pantryItems.includes(item)).length <= 1);
+      if (activeFilter === "saved") return results.filter(recipe => savedRecipes.includes(recipe.id));
+      return results;
+    }
+
+    function renderRecipes(scroll = false) {
+      currentResults = getResults();
+      const visible = filterResults(currentResults);
+      refs.count.textContent = visible.length;
+      refs.grid.innerHTML = "";
+
+      visible.forEach((recipe, index) => {
+        const card = document.createElement("article");
+        card.className = "recipe-card";
+        card.style.animationDelay = `${Math.min(index * 45, 270)}ms`;
+        const used = recipe.ingredients.filter(item => ingredientIsAvailable(item.name));
+        const missing = recipe.match.missing.filter(item => !pantryItems.includes(item));
+        const usedHtml = used.slice(0, 3).map(item => `<span class="status-pill">✓ ${escapeHtml(item.name)}</span>`).join("");
+        const missingHtml = missing.slice(0, 2).map(name => `<span class="status-pill missing">＋ ${escapeHtml(name)}</span>`).join("");
+        const isSaved = savedRecipes.includes(recipe.id);
+
+        card.innerHTML = `
+          <div class="card-visual" style="--visual:${recipe.visual}">
+            <span class="visual-shape"></span>
+            <span class="visual-shape two"></span>
+            <span class="dish-emoji" aria-hidden="true">${recipe.emoji}</span>
+            <span class="time-pill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              ${recipe.minutes} 分钟
+            </span>
+            <span class="match-badge">${recipe.match.score}<small>匹配</small></span>
+            <button class="favorite-button ${isSaved ? "saved" : ""}" data-save="${recipe.id}" aria-label="${isSaved ? "取消收藏" : "收藏"}${escapeHtml(recipe.title)}">
+              <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg>
+            </button>
+          </div>
+          <div class="card-body">
+            <div class="card-tags">
+              ${recipe.tags.slice(0, 2).map(tag => `<span class="mini-tag">${escapeHtml(tag)}</span>`).join("")}
+            </div>
+            <h3 class="card-title">${escapeHtml(recipe.title)}</h3>
+            <p class="card-subtitle">${escapeHtml(recipe.subtitle)}</p>
+            <div class="ingredient-status">
+              ${usedHtml}
+              ${missingHtml || '<span class="status-pill">✓ 主料齐全</span>'}
+            </div>
+            <div class="card-footer">
+              <button class="detail-button" data-detail="${recipe.id}">查看做法</button>
+              <span class="calorie"><strong>${recipe.calories}</strong>千卡/份</span>
+            </div>
+          </div>
+        `;
+        refs.grid.appendChild(card);
+      });
+
+      const noIngredients = availableIngredients.length === 0;
+      const noMatches = visible.length === 0;
+      refs.emptyState.classList.toggle("visible", noIngredients || noMatches);
+      refs.grid.style.display = noIngredients || noMatches ? "none" : "grid";
+      if (noIngredients) {
+        refs.emptyTitle.textContent = "先告诉我你有哪些食材";
+        refs.emptyCopy.textContent = "哪怕只有鸡蛋和一把葱，也能开始搭配。";
+      } else if (activeFilter === "saved" && noMatches) {
+        refs.emptyTitle.textContent = "还没有收藏菜谱";
+        refs.emptyCopy.textContent = "在菜谱卡片右上角点一下爱心，想吃的菜就留在这里。";
+      } else if (activeFilter === "perfect" && noMatches) {
+        refs.emptyTitle.textContent = "暂时没有零采买方案";
+        refs.emptyCopy.textContent = "试试切换到“为你推荐”，看看差一两样食材的美味选择。";
+      } else if (noMatches) {
+        refs.emptyTitle.textContent = "这组食材暂时没配上";
+        refs.emptyCopy.textContent = "再添加一种主食材，或者去掉筛选条件试试。";
+      }
+
+      if (scroll) {
+        document.getElementById("resultsSection").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    function openRecipe(recipeId) {
+      const recipe = recipes.find(item => item.id === recipeId);
+      if (!recipe) return;
+      currentRecipeId = recipeId;
+      const match = getRecipeMatch(recipe);
+      refs.modalTitle.textContent = recipe.title;
+      refs.modalSubtitle.textContent = recipe.subtitle;
+      refs.modalDish.textContent = recipe.emoji;
+      refs.modalHero.style.setProperty("--modal-visual", recipe.visual);
+      refs.modalStats.innerHTML = `
+        <div class="stat"><strong>${recipe.minutes}<small> 分钟</small></strong><span>烹饪时间</span></div>
+        <div class="stat"><strong>${recipe.difficulty}</strong><span>操作难度</span></div>
+        <div class="stat"><strong>${recipe.calories}</strong><span>千卡 / 份</span></div>
+        <div class="stat"><strong>${match.score}%</strong><span>食材匹配</span></div>
+      `;
+      refs.modalIngredients.innerHTML = [
+        ...recipe.ingredients.map(item => ({
+          name: item.name,
+          amount: item.amount,
+          available: ingredientIsAvailable(item.name),
+          optional: item.optional
+        })),
+        ...recipe.seasonings.map(name => ({
+          name,
+          amount: "适量",
+          available: ingredientIsAvailable(name),
+          optional: false
+        }))
+      ].map(item => `
+        <li>
+          <span class="${item.available ? "have" : "lack"}">${item.available ? "✓" : "＋"} ${escapeHtml(item.name)}${item.optional ? " <small>选配</small>" : ""}</span>
+          <small>${escapeHtml(item.amount)}</small>
+        </li>
+      `).join("");
+      refs.modalSteps.innerHTML = recipe.steps.map(step => `<li>${escapeHtml(step)}</li>`).join("");
+      refs.modalTip.textContent = `小窍门：${recipe.tip}`;
+      const missing = match.missing;
+      refs.addMissingButton.textContent = missing.length ? `加入购物清单（${missing.length}）` : "主料已经齐全，开始做吧";
+      refs.addMissingButton.disabled = missing.length === 0;
+      refs.addMissingButton.style.opacity = missing.length === 0 ? ".6" : "1";
+      updateModalFavorite();
+      openOverlay(refs.recipeModal);
+      refs.modalArticle.scrollTop = 0;
+    }
+
+    function updateModalFavorite() {
+      const saved = savedRecipes.includes(currentRecipeId);
+      refs.modalFavoriteButton.textContent = saved ? "♥ 已收藏" : "♡ 收藏这道菜";
+      refs.modalFavoriteButton.classList.toggle("saved", saved);
+    }
+
+    function toggleFavorite(recipeId) {
+      if (savedRecipes.includes(recipeId)) {
+        savedRecipes = savedRecipes.filter(id => id !== recipeId);
+        showToast("已取消收藏");
+      } else {
+        savedRecipes.push(recipeId);
+        showToast("已收藏，之后在“我的收藏”里找它");
+      }
+      writeLocalStorage("shiwei-saved", savedRecipes);
+      renderRecipes();
+      if (currentRecipeId === recipeId) updateModalFavorite();
+    }
+
+    function addMissingToShopping() {
+      const recipe = recipes.find(item => item.id === currentRecipeId);
+      if (!recipe) return;
+      const missing = getRecipeMatch(recipe).missing;
+      let added = 0;
+      missing.forEach(name => {
+        if (!shoppingList.some(item => item.name === name)) {
+          shoppingList.push({ name, completed: false });
+          added += 1;
+        }
+      });
+      writeLocalStorage("shiwei-shopping", shoppingList);
+      renderShopping();
+      showToast(added ? `已加入 ${added} 样食材` : "这些食材已经在清单里了");
+    }
+
+    function renderShopping() {
+      refs.shoppingContent.innerHTML = "";
+      const activeCount = shoppingList.filter(item => !item.completed).length;
+      refs.shoppingCount.textContent = activeCount;
+      refs.shoppingCount.classList.toggle("visible", activeCount > 0);
+      if (!shoppingList.length) {
+        refs.shoppingContent.innerHTML = '<div class="drawer-empty"><span>🧺</span>清单还是空的<br>打开一道菜，把缺少的食材加进来吧</div>';
+        return;
+      }
+      shoppingList.forEach((item, index) => {
+        const row = document.createElement("div");
+        row.className = `shopping-item ${item.completed ? "completed" : ""}`;
+        row.innerHTML = `
+          <input class="shopping-check" type="checkbox" ${item.completed ? "checked" : ""} aria-label="标记${escapeHtml(item.name)}已购买">
+          <span class="shopping-name">${escapeHtml(item.name)}</span>
+          <button class="remove-shopping" type="button" aria-label="移除${escapeHtml(item.name)}">×</button>
+        `;
+        row.querySelector(".shopping-check").addEventListener("change", event => {
+          shoppingList[index].completed = event.target.checked;
+          writeLocalStorage("shiwei-shopping", shoppingList);
+          renderShopping();
+        });
+        row.querySelector(".remove-shopping").addEventListener("click", () => {
+          shoppingList.splice(index, 1);
+          writeLocalStorage("shiwei-shopping", shoppingList);
+          renderShopping();
+        });
+        refs.shoppingContent.appendChild(row);
+      });
+    }
+
+    function openOverlay(element) {
+      element.classList.add("open");
+      document.body.style.overflow = "hidden";
+      const focusTarget = element.querySelector("button");
+      setTimeout(() => focusTarget?.focus(), 80);
+    }
+
+    function closeOverlay(element) {
+      element.classList.remove("open");
+      if (!document.querySelector(".modal-backdrop.open, .drawer-backdrop.open")) {
+        document.body.style.overflow = "";
+      }
+    }
+
+    function showToast(message) {
+      clearTimeout(toastTimer);
+      refs.toast.textContent = message;
+      refs.toast.classList.add("show");
+      toastTimer = setTimeout(() => refs.toast.classList.remove("show"), 2200);
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    refs.input.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === "," || event.key === "，") {
+        event.preventDefault();
+        if (refs.input.value.trim()) addIngredients(refs.input.value);
+      } else if (event.key === "Backspace" && !refs.input.value && availableIngredients.length) {
+        removeIngredient(availableIngredients.at(-1));
+      } else if (event.key === "Escape") {
+        hideSuggestions();
+      }
+    });
+    refs.input.addEventListener("input", () => showSuggestions(refs.input.value));
+    refs.input.addEventListener("focus", () => showSuggestions(refs.input.value));
+    document.addEventListener("click", event => {
+      if (!event.target.closest("#inputShell") && !event.target.closest("#suggestions")) hideSuggestions();
+    });
+
+    refs.findButton.addEventListener("click", () => {
+      if (refs.input.value.trim()) addIngredients(refs.input.value);
+      activeFilter = "all";
+      document.querySelectorAll(".filter-button").forEach(button => {
+        button.classList.toggle("active", button.dataset.filter === "all");
+      });
+      renderRecipes(true);
+    });
+
+    refs.pantryToggle.addEventListener("change", () => renderRecipes());
+
+    refs.filterBar.addEventListener("click", event => {
+      const button = event.target.closest("[data-filter]");
+      if (!button) return;
+      activeFilter = button.dataset.filter;
+      document.querySelectorAll(".filter-button").forEach(item => item.classList.toggle("active", item === button));
+      renderRecipes();
+    });
+
+    refs.grid.addEventListener("click", event => {
+      const detailButton = event.target.closest("[data-detail]");
+      const saveButton = event.target.closest("[data-save]");
+      if (detailButton) openRecipe(detailButton.dataset.detail);
+      if (saveButton) toggleFavorite(saveButton.dataset.save);
+    });
+
+    document.querySelectorAll("[data-close]").forEach(button => {
+      button.addEventListener("click", () => closeOverlay(document.getElementById(button.dataset.close)));
+    });
+
+    [refs.recipeModal, refs.shoppingBackdrop].forEach(overlay => {
+      overlay.addEventListener("click", event => {
+        if (event.target === overlay) closeOverlay(overlay);
+      });
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key !== "Escape") return;
+      const overlays = document.querySelectorAll(".modal-backdrop.open, .drawer-backdrop.open");
+      if (overlays.length) closeOverlay(overlays[overlays.length - 1]);
+    });
+
+    refs.addMissingButton.addEventListener("click", addMissingToShopping);
+    refs.modalFavoriteButton.addEventListener("click", () => {
+      if (currentRecipeId) toggleFavorite(currentRecipeId);
+    });
+
+    document.getElementById("openShopping").addEventListener("click", () => {
+      renderShopping();
+      openOverlay(refs.shoppingBackdrop);
+    });
+
+    document.getElementById("clearCompleted").addEventListener("click", () => {
+      const before = shoppingList.length;
+      shoppingList = shoppingList.filter(item => !item.completed);
+      writeLocalStorage("shiwei-shopping", shoppingList);
+      renderShopping();
+      showToast(before === shoppingList.length ? "还没有标记已买的食材" : "已清除买好的食材");
+    });
+
+    document.getElementById("jumpToRecipes").addEventListener("click", () => {
+      document.getElementById("resultsSection").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    document.getElementById("brandHome").addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    renderQuickIngredients();
+    renderChips();
+    renderRecipes();
+    renderShopping();
+  </script>
+</body>
+</html>
