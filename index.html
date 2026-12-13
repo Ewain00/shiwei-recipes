@@ -52,6 +52,7 @@
     button, input { font: inherit; }
 
     button { color: inherit; }
+    button[hidden] { display: none !important; }
 
     a { color: inherit; }
 
@@ -1017,6 +1018,138 @@
       font-weight: 800;
     }
 
+    .danger-button {
+      min-height: 45px;
+      padding: 0 16px;
+      border: 1px solid #efc9bd;
+      border-radius: 12px;
+      color: #bd5538;
+      background: #fff8f5;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .recipe-editor {
+      width: min(760px, 100%);
+      max-height: min(92vh, 920px);
+      overflow-y: auto;
+      border-radius: 26px;
+      background: var(--paper);
+      box-shadow: 0 28px 80px rgba(11, 27, 20, .28);
+      transform: translateY(18px) scale(.98);
+      transition: .24s ease;
+    }
+
+    .modal-backdrop.open .recipe-editor { transform: translateY(0) scale(1); }
+
+    .editor-head {
+      position: sticky;
+      z-index: 3;
+      top: 0;
+      padding: 23px 26px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(251, 250, 245, .94);
+      backdrop-filter: blur(12px);
+    }
+
+    .editor-title {
+      margin: 0;
+      font-family: "Songti SC", "STSong", serif;
+      font-size: 29px;
+      letter-spacing: -.03em;
+    }
+
+    .editor-subtitle { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+
+    .editor-form { padding: 24px 26px 28px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 15px;
+    }
+
+    .form-grid.three { grid-template-columns: 1.2fr .8fr .8fr; }
+
+    .form-field { display: grid; gap: 7px; }
+
+    .form-field.full { grid-column: 1 / -1; }
+
+    .form-field > span {
+      color: #506058;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .form-field small { color: #9aa39d; font-size: 10px; font-weight: 500; }
+
+    .form-field input,
+    .form-field textarea,
+    .form-field select {
+      width: 100%;
+      border: 1.5px solid var(--line);
+      border-radius: 11px;
+      outline: 0;
+      color: var(--ink);
+      background: white;
+      transition: .18s ease;
+    }
+
+    .form-field input,
+    .form-field select { height: 43px; padding: 0 12px; }
+
+    .form-field textarea {
+      min-height: 102px;
+      padding: 11px 12px;
+      resize: vertical;
+      line-height: 1.65;
+      font-size: 13px;
+    }
+
+    .form-field textarea.steps-input { min-height: 126px; }
+
+    .form-field input:focus,
+    .form-field textarea:focus,
+    .form-field select:focus {
+      border-color: rgba(47, 107, 80, .55);
+      box-shadow: 0 0 0 4px rgba(47, 107, 80, .08);
+    }
+
+    .emoji-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .emoji-option {
+      width: 42px;
+      height: 39px;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: white;
+      cursor: pointer;
+      font-size: 21px;
+      transition: .16s ease;
+    }
+
+    .emoji-option:hover { border-color: #afc7ba; transform: translateY(-1px); }
+    .emoji-option.selected { border-color: var(--green); background: var(--green-soft); box-shadow: 0 0 0 2px rgba(47, 107, 80, .08); }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 23px;
+      padding-top: 19px;
+      border-top: 1px solid var(--line);
+    }
+
     .drawer-backdrop {
       justify-content: flex-end;
       align-items: stretch;
@@ -1169,6 +1302,14 @@
       .detail-grid { grid-template-columns: 1fr; gap: 26px; }
       .modal-actions { flex-direction: column; }
       .modal-actions button { width: 100%; }
+      .recipe-editor { max-height: 95vh; border-radius: 24px 24px 0 0; }
+      .editor-head { padding: 20px 19px 15px; }
+      .editor-title { font-size: 25px; }
+      .editor-form { padding: 19px 19px 26px; }
+      .form-grid, .form-grid.three { grid-template-columns: 1fr; }
+      .form-field.full { grid-column: auto; }
+      .form-actions { flex-direction: column-reverse; }
+      .form-actions button { width: 100%; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1193,6 +1334,12 @@
           <path d="M4 12h16M14 6l6 6-6 6"/>
         </svg>
         <span>看看做什么</span>
+      </button>
+      <button class="text-button" id="openRecipeEditor" aria-label="添加自定义食谱">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+        <span>添加食谱</span>
       </button>
       <button class="icon-button" id="openShopping" aria-label="打开购物清单">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -1284,6 +1431,7 @@
         <button class="filter-button" data-filter="fast">20 分钟内</button>
         <button class="filter-button" data-filter="perfect">几乎不用买</button>
         <button class="filter-button" data-filter="saved">我的收藏</button>
+        <button class="filter-button" data-filter="custom">我的食谱 <span id="customRecipeCount">0</span></button>
       </div>
       <div class="recipe-grid" id="recipeGrid"></div>
       <div class="empty-state" id="emptyState">
@@ -1327,8 +1475,81 @@
         <div class="modal-actions">
           <button class="primary-button" id="addMissingButton">把缺的加入购物清单</button>
           <button class="secondary-button" id="modalFavoriteButton">♡ 收藏这道菜</button>
+          <button class="secondary-button" id="editCustomButton" hidden>编辑食谱</button>
+          <button class="danger-button" id="deleteCustomButton" hidden>删除</button>
         </div>
       </div>
+    </article>
+  </div>
+
+  <div class="modal-backdrop" id="recipeEditorBackdrop" role="dialog" aria-modal="true" aria-labelledby="recipeEditorTitle">
+    <article class="recipe-editor">
+      <div class="editor-head">
+        <div>
+          <h2 class="editor-title" id="recipeEditorTitle">添加自定义食谱</h2>
+          <p class="editor-subtitle">保存后会参与食材匹配，并只存放在当前浏览器中</p>
+        </div>
+        <button class="close-button" data-close="recipeEditorBackdrop" aria-label="关闭食谱编辑">×</button>
+      </div>
+      <form class="editor-form" id="customRecipeForm">
+        <div class="form-grid three">
+          <label class="form-field full">
+            <span>菜名</span>
+            <input id="customTitle" maxlength="30" required placeholder="例如：奶奶的土豆烧肉">
+          </label>
+          <label class="form-field full">
+            <span>一句话介绍 <small>选填</small></span>
+            <input id="customSubtitle" maxlength="100" placeholder="例如：酱香浓郁，土豆比肉还好吃">
+          </label>
+          <label class="form-field">
+            <span>烹饪时间（分钟）</span>
+            <input id="customMinutes" type="number" min="1" max="1440" value="30" required>
+          </label>
+          <label class="form-field">
+            <span>热量（千卡/份）</span>
+            <input id="customCalories" type="number" min="0" max="10000" value="300">
+          </label>
+          <label class="form-field">
+            <span>难度</span>
+            <select id="customDifficulty">
+              <option>新手友好</option>
+              <option selected>家常</option>
+              <option>进阶一点</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="form-grid" style="margin-top: 16px;">
+          <label class="form-field">
+            <span>食材 <small>每行一项，用“|”分隔用量</small></span>
+            <textarea id="customIngredients" required placeholder="土豆 | 2 个&#10;猪肉 | 200 克&#10;小葱 | 1 根 | 可选"></textarea>
+          </label>
+          <label class="form-field">
+            <span>调料 <small>每行一项</small></span>
+            <textarea id="customSeasonings" placeholder="生抽&#10;盐&#10;食用油"></textarea>
+          </label>
+        </div>
+
+        <div class="form-grid" style="margin-top: 16px;">
+          <label class="form-field full">
+            <span>做法步骤 <small>每行一步</small></span>
+            <textarea class="steps-input" id="customSteps" required placeholder="土豆和猪肉切块。&#10;锅中放油，先把猪肉炒香。&#10;加入土豆和调料，炖至软烂。"></textarea>
+          </label>
+          <label class="form-field full">
+            <span>小窍门 <small>选填</small></span>
+            <input id="customTip" maxlength="120" placeholder="例如：土豆煎到边缘微黄后再炖更香">
+          </label>
+          <div class="form-field full">
+            <span>菜谱图标</span>
+            <div class="emoji-picker" id="customEmojiPicker" role="radiogroup" aria-label="选择菜谱图标"></div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button class="secondary-button" type="button" data-close="recipeEditorBackdrop">取消</button>
+          <button class="primary-button" type="submit" id="saveCustomRecipe">保存食谱</button>
+        </div>
+      </form>
     </article>
   </div>
 
@@ -1863,6 +2084,16 @@
 
     const pantryItems = ["食用油", "油", "盐", "白糖", "生抽", "老抽", "香醋", "醋", "蚝油", "料酒", "淀粉", "黑胡椒", "白胡椒", "胡椒粉", "香油", "芝麻油", "花椒", "花椒粉", "豆瓣酱", "味精", "鸡精", "水", "清水", "开水", "温水", "热水", "凉水", "冰水"];
     const quickIngredients = ["番茄", "鸡蛋", "土豆", "青椒", "豆腐", "面条", "米饭", "鸡翅", "西兰花", "香菇", "猪肉", "小葱"];
+    let customRecipes = readLocalStorage("shiwei-custom-recipes", []).filter(recipe =>
+      recipe &&
+      recipe.isCustom &&
+      typeof recipe.id === "string" &&
+      typeof recipe.title === "string" &&
+      Array.isArray(recipe.ingredients) &&
+      Array.isArray(recipe.steps)
+    );
+    recipes.push(...customRecipes);
+
     const allIngredientNames = [...new Set([
       ...recipes.flatMap(recipe => [...recipe.ingredients.map(item => item.name), ...recipe.seasonings]),
       ...Object.keys(aliases)
@@ -1874,6 +2105,8 @@
     let currentResults = [];
     let savedRecipes = readLocalStorage("shiwei-saved", []);
     let shoppingList = readLocalStorage("shiwei-shopping", []);
+    let editingRecipeId = null;
+    let selectedCustomEmoji = "🍳";
     let toastTimer;
 
     const refs = {
@@ -1894,6 +2127,7 @@
       browseAllButton: document.getElementById("browseAllButton"),
       browseAllLabel: document.getElementById("browseAllLabel"),
       catalogTotal: document.getElementById("catalogTotal"),
+      customRecipeCount: document.getElementById("customRecipeCount"),
       filterBar: document.getElementById("filterBar"),
       recipeModal: document.getElementById("recipeModal"),
       modalArticle: document.getElementById("modalArticle"),
@@ -1908,6 +2142,21 @@
       modalSource: document.getElementById("modalSource"),
       addMissingButton: document.getElementById("addMissingButton"),
       modalFavoriteButton: document.getElementById("modalFavoriteButton"),
+      editCustomButton: document.getElementById("editCustomButton"),
+      deleteCustomButton: document.getElementById("deleteCustomButton"),
+      recipeEditorBackdrop: document.getElementById("recipeEditorBackdrop"),
+      customRecipeForm: document.getElementById("customRecipeForm"),
+      recipeEditorTitle: document.getElementById("recipeEditorTitle"),
+      customTitle: document.getElementById("customTitle"),
+      customSubtitle: document.getElementById("customSubtitle"),
+      customMinutes: document.getElementById("customMinutes"),
+      customCalories: document.getElementById("customCalories"),
+      customDifficulty: document.getElementById("customDifficulty"),
+      customIngredients: document.getElementById("customIngredients"),
+      customSeasonings: document.getElementById("customSeasonings"),
+      customSteps: document.getElementById("customSteps"),
+      customTip: document.getElementById("customTip"),
+      customEmojiPicker: document.getElementById("customEmojiPicker"),
       shoppingBackdrop: document.getElementById("shoppingBackdrop"),
       shoppingContent: document.getElementById("shoppingContent"),
       shoppingCount: document.getElementById("shoppingCount"),
@@ -2052,6 +2301,7 @@
 
     function filterResults(results) {
       if (activeFilter === "catalog") return results;
+      if (activeFilter === "custom") return results.filter(recipe => recipe.isCustom);
       if (activeFilter === "fast") return results.filter(recipe => recipe.minutes <= 20);
       if (activeFilter === "perfect") return results.filter(recipe => recipe.match.missing.filter(item => !pantryItems.includes(item)).length <= 1);
       if (activeFilter === "saved") return results.filter(recipe => savedRecipes.includes(recipe.id));
@@ -2060,13 +2310,16 @@
 
     function renderRecipes(scroll = false) {
       const catalogMode = activeFilter === "catalog";
-      currentResults = catalogMode ? getAllResults() : getResults();
+      const customMode = activeFilter === "custom";
+      const inputIndependentMode = catalogMode || customMode;
+      currentResults = inputIndependentMode ? getAllResults() : getResults();
       const visible = filterResults(currentResults);
       refs.count.textContent = visible.length;
       refs.catalogTotal.textContent = recipes.length;
-      refs.sectionKicker.textContent = catalogMode ? "FULL COOKBOOK" : "SMART MATCH";
-      refs.sectionTitle.textContent = catalogMode ? "全部家常菜谱" : "今晚可以这样吃";
-      refs.resultMetaPrefix.textContent = catalogMode ? "菜谱库共" : "为你的食材找到";
+      refs.customRecipeCount.textContent = customRecipes.length;
+      refs.sectionKicker.textContent = catalogMode ? "FULL COOKBOOK" : customMode ? "MY RECIPES" : "SMART MATCH";
+      refs.sectionTitle.textContent = catalogMode ? "全部家常菜谱" : customMode ? "我的自定义食谱" : "今晚可以这样吃";
+      refs.resultMetaPrefix.textContent = catalogMode ? "菜谱库共" : customMode ? "已保存" : "为你的食材找到";
       refs.browseAllButton.classList.toggle("active", catalogMode);
       refs.browseAllLabel.textContent = catalogMode ? "只看食材匹配" : "查看全部菜谱";
       refs.grid.innerHTML = "";
@@ -2114,7 +2367,7 @@
         refs.grid.appendChild(card);
       });
 
-      const noIngredients = availableIngredients.length === 0 && !catalogMode;
+      const noIngredients = availableIngredients.length === 0 && !inputIndependentMode;
       const noMatches = visible.length === 0;
       refs.emptyState.classList.toggle("visible", noIngredients || noMatches);
       refs.grid.style.display = noIngredients || noMatches ? "none" : "grid";
@@ -2127,6 +2380,9 @@
       } else if (activeFilter === "perfect" && noMatches) {
         refs.emptyTitle.textContent = "暂时没有零采买方案";
         refs.emptyCopy.textContent = "试试切换到“为你推荐”，看看差一两样食材的美味选择。";
+      } else if (customMode && noMatches) {
+        refs.emptyTitle.textContent = "还没有自定义食谱";
+        refs.emptyCopy.textContent = "点击右上角“添加食谱”，把家里的拿手菜保存下来。";
       } else if (noMatches) {
         refs.emptyTitle.textContent = "这组食材暂时没配上";
         refs.emptyCopy.textContent = "再添加一种主食材，或者去掉筛选条件试试。";
@@ -2173,9 +2429,13 @@
       `).join("");
       refs.modalSteps.innerHTML = recipe.steps.map(step => `<li>${escapeHtml(step)}</li>`).join("");
       refs.modalTip.textContent = `小窍门：${recipe.tip}`;
-      refs.modalSource.innerHTML = recipe.sourceUrl
-        ? `<span>菜谱来源：<a href="${escapeHtml(recipe.sourceUrl)}" target="_blank" rel="noreferrer">${escapeHtml(recipe.source)}</a></span><span class="source-license">${escapeHtml(recipe.sourceLicense)}</span>`
-        : '<span>菜谱来源：拾味编辑整理</span><span class="source-license">原创资料</span>';
+      refs.modalSource.innerHTML = recipe.isCustom
+        ? '<span>菜谱来源：我的自定义食谱</span><span class="source-license">本地保存</span>'
+        : recipe.sourceUrl
+          ? `<span>菜谱来源：<a href="${escapeHtml(recipe.sourceUrl)}" target="_blank" rel="noreferrer">${escapeHtml(recipe.source)}</a></span><span class="source-license">${escapeHtml(recipe.sourceLicense)}</span>`
+          : '<span>菜谱来源：拾味编辑整理</span><span class="source-license">原创资料</span>';
+      refs.editCustomButton.hidden = !recipe.isCustom;
+      refs.deleteCustomButton.hidden = !recipe.isCustom;
       const missing = match.missing;
       refs.addMissingButton.textContent = missing.length ? `加入购物清单（${missing.length}）` : "主料已经齐全，开始做吧";
       refs.addMissingButton.disabled = missing.length === 0;
@@ -2202,6 +2462,143 @@
       writeLocalStorage("shiwei-saved", savedRecipes);
       renderRecipes();
       if (currentRecipeId === recipeId) updateModalFavorite();
+    }
+
+    function rebuildIngredientNames() {
+      const names = [...new Set([
+        ...recipes.flatMap(recipe => [...recipe.ingredients.map(item => item.name), ...recipe.seasonings]),
+        ...Object.keys(aliases)
+      ])].sort((a, b) => a.localeCompare(b, "zh-CN"));
+      allIngredientNames.splice(0, allIngredientNames.length, ...names);
+    }
+
+    const customEmojiOptions = ["🍳", "🍲", "🍜", "🍚", "🥘", "🥗", "🍗", "🐟", "🥟", "🍰", "🥤", "🍱"];
+
+    function renderCustomEmojiPicker() {
+      refs.customEmojiPicker.innerHTML = "";
+      customEmojiOptions.forEach(emoji => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `emoji-option ${emoji === selectedCustomEmoji ? "selected" : ""}`;
+        button.textContent = emoji;
+        button.setAttribute("role", "radio");
+        button.setAttribute("aria-checked", emoji === selectedCustomEmoji ? "true" : "false");
+        button.setAttribute("aria-label", `选择图标 ${emoji}`);
+        button.addEventListener("click", () => {
+          selectedCustomEmoji = emoji;
+          renderCustomEmojiPicker();
+        });
+        refs.customEmojiPicker.appendChild(button);
+      });
+    }
+
+    function parseCustomIngredients(value) {
+      return value
+        .split(/\r?\n/)
+        .map(line => line.trim())
+        .filter(Boolean)
+        .map(line => {
+          const parts = line.split(/\s*[|｜]\s*/);
+          const name = normalizeIngredient(parts[0]);
+          const optional = parts.slice(1).some(part => /^(可选|选配)$/.test(part));
+          const amount = parts.slice(1).find(part => !/^(可选|选配)$/.test(part)) || "适量";
+          return { name, amount: amount || "适量", optional };
+        })
+        .filter(item => item.name);
+    }
+
+    function parseCustomSteps(value) {
+      return value
+        .split(/\r?\n/)
+        .map(line => line.replace(/^\s*\d+[.、)]\s*/, "").trim())
+        .filter(Boolean);
+    }
+
+    function openCustomRecipeEditor(recipeId = null) {
+      const recipe = recipeId ? recipes.find(item => item.id === recipeId && item.isCustom) : null;
+      editingRecipeId = recipe?.id || null;
+      refs.recipeEditorTitle.textContent = recipe ? "编辑自定义食谱" : "添加自定义食谱";
+      refs.customRecipeForm.reset();
+      refs.customMinutes.value = recipe?.minutes || 30;
+      refs.customCalories.value = recipe?.calories || 300;
+      refs.customDifficulty.value = recipe?.difficulty || "家常";
+      refs.customTitle.value = recipe?.title || "";
+      refs.customSubtitle.value = recipe?.subtitle || "";
+      refs.customIngredients.value = recipe
+        ? recipe.ingredients.map(item => `${item.name} | ${item.amount}${item.optional ? " | 可选" : ""}`).join("\n")
+        : "";
+      refs.customSeasonings.value = recipe?.seasonings.join("\n") || "";
+      refs.customSteps.value = recipe?.steps.join("\n") || "";
+      refs.customTip.value = recipe?.tip || "";
+      selectedCustomEmoji = recipe?.emoji || "🍳";
+      renderCustomEmojiPicker();
+      if (refs.recipeModal.classList.contains("open")) closeOverlay(refs.recipeModal);
+      openOverlay(refs.recipeEditorBackdrop);
+      setTimeout(() => refs.customTitle.focus(), 80);
+    }
+
+    function saveCustomRecipe(event) {
+      event.preventDefault();
+      const title = refs.customTitle.value.trim();
+      const ingredients = parseCustomIngredients(refs.customIngredients.value);
+      const steps = parseCustomSteps(refs.customSteps.value);
+      if (!title || !ingredients.length || !steps.length) {
+        showToast("请至少填写菜名、食材和做法步骤");
+        return;
+      }
+
+      const existing = editingRecipeId ? customRecipes.find(recipe => recipe.id === editingRecipeId) : null;
+      const recipe = {
+        id: existing?.id || `custom-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        title,
+        subtitle: refs.customSubtitle.value.trim() || "我的自定义食谱，按自己的口味记录。",
+        emoji: selectedCustomEmoji,
+        visual: "#e4eadf",
+        minutes: Math.max(1, Number(refs.customMinutes.value) || 30),
+        difficulty: refs.customDifficulty.value,
+        calories: Math.max(0, Number(refs.customCalories.value) || 0),
+        tags: ["我的食谱", "自定义"],
+        ingredients,
+        seasonings: refs.customSeasonings.value
+          .split(/\r?\n|[,，、]/)
+          .map(item => normalizeIngredient(item))
+          .filter(Boolean),
+        steps,
+        tip: refs.customTip.value.trim() || "按照自己的口味和锅具火力灵活调整。",
+        isCustom: true,
+        createdAt: existing?.createdAt || new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+
+      const recipeIndex = recipes.findIndex(item => item.id === recipe.id);
+      if (recipeIndex === -1) recipes.push(recipe);
+      else recipes[recipeIndex] = recipe;
+      const customIndex = customRecipes.findIndex(item => item.id === recipe.id);
+      if (customIndex === -1) customRecipes.push(recipe);
+      else customRecipes[customIndex] = recipe;
+
+      writeLocalStorage("shiwei-custom-recipes", customRecipes);
+      rebuildIngredientNames();
+      closeOverlay(refs.recipeEditorBackdrop);
+      setActiveFilter("custom", true);
+      showToast(existing ? "食谱已更新" : "食谱已保存");
+    }
+
+    function deleteCurrentCustomRecipe() {
+      const recipe = recipes.find(item => item.id === currentRecipeId && item.isCustom);
+      if (!recipe) return;
+      if (!window.confirm(`确定删除“${recipe.title}”吗？此操作无法撤销。`)) return;
+      const recipeIndex = recipes.findIndex(item => item.id === recipe.id);
+      if (recipeIndex !== -1) recipes.splice(recipeIndex, 1);
+      customRecipes = customRecipes.filter(item => item.id !== recipe.id);
+      savedRecipes = savedRecipes.filter(id => id !== recipe.id);
+      writeLocalStorage("shiwei-custom-recipes", customRecipes);
+      writeLocalStorage("shiwei-saved", savedRecipes);
+      rebuildIngredientNames();
+      closeOverlay(refs.recipeModal);
+      currentRecipeId = null;
+      setActiveFilter("custom");
+      showToast("自定义食谱已删除");
     }
 
     function addMissingToShopping() {
@@ -2333,7 +2730,7 @@
       button.addEventListener("click", () => closeOverlay(document.getElementById(button.dataset.close)));
     });
 
-    [refs.recipeModal, refs.shoppingBackdrop].forEach(overlay => {
+    [refs.recipeModal, refs.recipeEditorBackdrop, refs.shoppingBackdrop].forEach(overlay => {
       overlay.addEventListener("click", event => {
         if (event.target === overlay) closeOverlay(overlay);
       });
@@ -2349,6 +2746,12 @@
     refs.modalFavoriteButton.addEventListener("click", () => {
       if (currentRecipeId) toggleFavorite(currentRecipeId);
     });
+    refs.editCustomButton.addEventListener("click", () => {
+      if (currentRecipeId) openCustomRecipeEditor(currentRecipeId);
+    });
+    refs.deleteCustomButton.addEventListener("click", deleteCurrentCustomRecipe);
+    refs.customRecipeForm.addEventListener("submit", saveCustomRecipe);
+    document.getElementById("openRecipeEditor").addEventListener("click", () => openCustomRecipeEditor());
 
     document.getElementById("openShopping").addEventListener("click", () => {
       renderShopping();
