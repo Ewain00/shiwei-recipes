@@ -12,7 +12,7 @@ python -m http.server 8765 --bind 127.0.0.1
 
 然后访问 `http://127.0.0.1:8765/`。
 
-不要直接双击 `index.html`：菜谱数据通过独立的 `recipes-data.js` 加载，本地 HTTP 服务更接近线上环境。
+不要直接双击 `index.html`：菜谱数据通过独立的 `recipes-data.js` 和 `howtocook-recipes.js` 加载，本地 HTTP 服务更接近线上环境。
 
 ## 部署到 GitHub Pages
 
@@ -37,4 +37,9 @@ https://<GitHub 用户名>.github.io/<仓库名>/
 
 ## 数据说明
 
-`recipes-data.js` 中的内容是拾味编辑整理的原创演示数据。接入第三方菜谱前必须确认其内容许可、图片版权和商业使用条件。
+当前菜谱由两部分组成：
+
+- `recipes-data.js`：拾味编辑整理的原创演示数据。
+- `howtocook-recipes.js`：自动导入自 [Anduin2017/HowToCook](https://github.com/Anduin2017/HowToCook)，源项目采用 Unlicense 公共领域授权。
+
+第三方菜谱的文字内容可以在 Unlicense 条件下使用；接入其他来源前仍须单独确认内容许可和图片版权。

@@ -973,6 +973,36 @@
       line-height: 1.65;
     }
 
+    .recipe-source {
+      margin-top: 18px;
+      padding-top: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      border-top: 1px solid var(--line);
+      color: #8b958f;
+      font-size: 11px;
+    }
+
+    .recipe-source a {
+      color: var(--green);
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .recipe-source a:hover { text-decoration: underline; }
+
+    .source-license {
+      padding: 3px 7px;
+      border-radius: 999px;
+      color: #6c796f;
+      background: #eef1eb;
+      font-size: 9px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
     .modal-actions { display: flex; gap: 10px; margin-top: 26px; }
 
     .secondary-button {
@@ -1265,7 +1295,8 @@
   </main>
 
   <footer class="container footer">
-    拾味 · 让冰箱里的每一样食材都有去处
+    拾味 · 让冰箱里的每一样食材都有去处 ·
+    <a href="https://github.com/Anduin2017/HowToCook" target="_blank" rel="noreferrer">部分菜谱来自 HowToCook</a>
   </footer>
 
   <div class="modal-backdrop" id="recipeModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -1290,6 +1321,7 @@
             <h3 class="detail-heading"><span>做</span>简单做法</h3>
             <ol class="step-list" id="modalSteps"></ol>
             <div class="modal-tip" id="modalTip"></div>
+            <div class="recipe-source" id="modalSource"></div>
           </section>
         </div>
         <div class="modal-actions">
@@ -1319,6 +1351,7 @@
   <div class="toast" id="toast" role="status"></div>
 
   <script src="recipes-data.js"></script>
+  <script src="howtocook-recipes.js"></script>
   <script>
     const recipes = [
       {
@@ -1782,7 +1815,10 @@
       }
     ];
 
-    recipes.push(...(window.SHIWEI_EXTRA_RECIPES || []));
+    recipes.push(
+      ...(window.SHIWEI_EXTRA_RECIPES || []),
+      ...(window.SHIWEI_HOWTOCOOK_RECIPES || [])
+    );
 
     const aliases = {
       "西红柿": "番茄", "小番茄": "番茄",
@@ -1825,7 +1861,7 @@
       "皮蛋": "皮蛋", "松花蛋": "皮蛋"
     };
 
-    const pantryItems = ["食用油", "盐", "白糖", "生抽", "老抽", "香醋", "醋", "蚝油", "料酒", "淀粉", "黑胡椒", "白胡椒", "香油", "花椒粉", "豆瓣酱"];
+    const pantryItems = ["食用油", "油", "盐", "白糖", "生抽", "老抽", "香醋", "醋", "蚝油", "料酒", "淀粉", "黑胡椒", "白胡椒", "胡椒粉", "香油", "芝麻油", "花椒", "花椒粉", "豆瓣酱", "味精", "鸡精", "水", "清水", "开水", "温水", "热水", "凉水", "冰水"];
     const quickIngredients = ["番茄", "鸡蛋", "土豆", "青椒", "豆腐", "面条", "米饭", "鸡翅", "西兰花", "香菇", "猪肉", "小葱"];
     const allIngredientNames = [...new Set([
       ...recipes.flatMap(recipe => [...recipe.ingredients.map(item => item.name), ...recipe.seasonings]),
@@ -1869,6 +1905,7 @@
       modalIngredients: document.getElementById("modalIngredients"),
       modalSteps: document.getElementById("modalSteps"),
       modalTip: document.getElementById("modalTip"),
+      modalSource: document.getElementById("modalSource"),
       addMissingButton: document.getElementById("addMissingButton"),
       modalFavoriteButton: document.getElementById("modalFavoriteButton"),
       shoppingBackdrop: document.getElementById("shoppingBackdrop"),
@@ -2136,6 +2173,9 @@
       `).join("");
       refs.modalSteps.innerHTML = recipe.steps.map(step => `<li>${escapeHtml(step)}</li>`).join("");
       refs.modalTip.textContent = `小窍门：${recipe.tip}`;
+      refs.modalSource.innerHTML = recipe.sourceUrl
+        ? `<span>菜谱来源：<a href="${escapeHtml(recipe.sourceUrl)}" target="_blank" rel="noreferrer">${escapeHtml(recipe.source)}</a></span><span class="source-license">${escapeHtml(recipe.sourceLicense)}</span>`
+        : '<span>菜谱来源：拾味编辑整理</span><span class="source-license">原创资料</span>';
       const missing = match.missing;
       refs.addMissingButton.textContent = missing.length ? `加入购物清单（${missing.length}）` : "主料已经齐全，开始做吧";
       refs.addMissingButton.disabled = missing.length === 0;
