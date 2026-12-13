@@ -473,6 +473,56 @@
     .result-meta { color: var(--muted); font-size: 13px; text-align: right; white-space: nowrap; }
     .result-meta strong { color: var(--ink); font-size: 18px; }
 
+    .head-actions {
+      display: flex;
+      align-items: center;
+      gap: 17px;
+    }
+
+    .catalog-button {
+      min-height: 42px;
+      padding: 0 12px 0 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid #cdd9d1;
+      border-radius: 999px;
+      color: var(--green);
+      background: white;
+      box-shadow: 0 5px 16px rgba(45, 66, 56, .06);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      transition: .18s ease;
+    }
+
+    .catalog-button:hover { border-color: var(--green); transform: translateY(-1px); }
+    .catalog-button svg { width: 15px; height: 15px; }
+
+    .catalog-count-pill {
+      min-width: 26px;
+      height: 24px;
+      padding-inline: 6px;
+      display: grid;
+      place-items: center;
+      border-radius: 999px;
+      color: white;
+      background: var(--green);
+      font-size: 10px;
+    }
+
+    .catalog-button.active {
+      color: white;
+      border-color: var(--green);
+      background: var(--green);
+    }
+
+    .catalog-button.active .catalog-count-pill {
+      color: var(--green);
+      background: white;
+    }
+
     .filter-bar {
       display: flex;
       align-items: center;
@@ -1074,6 +1124,8 @@
       .results-section { padding-top: 12px; }
       .section-head { align-items: start; }
       .result-meta { display: none; }
+      .head-actions { gap: 0; }
+      .catalog-button { min-height: 38px; padding-inline: 11px; }
       .recipe-grid { grid-template-columns: 1fr; }
       .recipe-card { min-height: 402px; }
       .modal-backdrop { padding: 0; align-items: flex-end; }
@@ -1182,13 +1234,23 @@
     <section class="container results-section" id="resultsSection" aria-live="polite">
       <div class="section-head">
         <div>
-          <div class="section-kicker">SMART MATCH</div>
-          <h2 class="section-title">今晚可以这样吃</h2>
+          <div class="section-kicker" id="sectionKicker">SMART MATCH</div>
+          <h2 class="section-title" id="sectionTitle">今晚可以这样吃</h2>
         </div>
-        <div class="result-meta">为你的食材找到 <strong id="resultCount">0</strong> 道菜</div>
+        <div class="head-actions">
+          <div class="result-meta"><span id="resultMetaPrefix">为你的食材找到</span> <strong id="resultCount">0</strong> 道菜</div>
+          <button class="catalog-button" id="browseAllButton" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+              <path d="M4 5.5h16M4 12h16M4 18.5h10"/>
+            </svg>
+            <span id="browseAllLabel">查看全部菜谱</span>
+            <span class="catalog-count-pill" id="catalogTotal">0</span>
+          </button>
+        </div>
       </div>
       <div class="filter-bar" id="filterBar" aria-label="菜谱筛选">
         <button class="filter-button active" data-filter="all">为你推荐</button>
+        <button class="filter-button" data-filter="catalog">全部菜谱</button>
         <button class="filter-button" data-filter="fast">20 分钟内</button>
         <button class="filter-button" data-filter="perfect">几乎不用买</button>
         <button class="filter-button" data-filter="saved">我的收藏</button>
@@ -1790,6 +1852,12 @@
       emptyTitle: document.getElementById("emptyTitle"),
       emptyCopy: document.getElementById("emptyCopy"),
       count: document.getElementById("resultCount"),
+      sectionKicker: document.getElementById("sectionKicker"),
+      sectionTitle: document.getElementById("sectionTitle"),
+      resultMetaPrefix: document.getElementById("resultMetaPrefix"),
+      browseAllButton: document.getElementById("browseAllButton"),
+      browseAllLabel: document.getElementById("browseAllLabel"),
+      catalogTotal: document.getElementById("catalogTotal"),
       filterBar: document.getElementById("filterBar"),
       recipeModal: document.getElementById("recipeModal"),
       modalArticle: document.getElementById("modalArticle"),
@@ -1930,9 +1998,13 @@
       };
     }
 
-    function getResults() {
+    function getAllResults() {
       return recipes
-        .map(recipe => ({ ...recipe, match: getRecipeMatch(recipe) }))
+        .map(recipe => ({ ...recipe, match: getRecipeMatch(recipe) }));
+    }
+
+    function getResults() {
+      return getAllResults()
         .filter(recipe => recipe.match.hasMainMatch)
         .sort((a, b) => {
           if (b.match.score !== a.match.score) return b.match.score - a.match.score;
@@ -1942,6 +2014,7 @@
     }
 
     function filterResults(results) {
+      if (activeFilter === "catalog") return results;
       if (activeFilter === "fast") return results.filter(recipe => recipe.minutes <= 20);
       if (activeFilter === "perfect") return results.filter(recipe => recipe.match.missing.filter(item => !pantryItems.includes(item)).length <= 1);
       if (activeFilter === "saved") return results.filter(recipe => savedRecipes.includes(recipe.id));
@@ -1949,9 +2022,16 @@
     }
 
     function renderRecipes(scroll = false) {
-      currentResults = getResults();
+      const catalogMode = activeFilter === "catalog";
+      currentResults = catalogMode ? getAllResults() : getResults();
       const visible = filterResults(currentResults);
       refs.count.textContent = visible.length;
+      refs.catalogTotal.textContent = recipes.length;
+      refs.sectionKicker.textContent = catalogMode ? "FULL COOKBOOK" : "SMART MATCH";
+      refs.sectionTitle.textContent = catalogMode ? "全部家常菜谱" : "今晚可以这样吃";
+      refs.resultMetaPrefix.textContent = catalogMode ? "菜谱库共" : "为你的食材找到";
+      refs.browseAllButton.classList.toggle("active", catalogMode);
+      refs.browseAllLabel.textContent = catalogMode ? "只看食材匹配" : "查看全部菜谱";
       refs.grid.innerHTML = "";
 
       visible.forEach((recipe, index) => {
@@ -1973,7 +2053,7 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
               ${recipe.minutes} 分钟
             </span>
-            <span class="match-badge">${recipe.match.score}<small>匹配</small></span>
+            <span class="match-badge">${recipe.match.score || "—"}<small>匹配</small></span>
             <button class="favorite-button ${isSaved ? "saved" : ""}" data-save="${recipe.id}" aria-label="${isSaved ? "取消收藏" : "收藏"}${escapeHtml(recipe.title)}">
               <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg>
             </button>
@@ -1997,7 +2077,7 @@
         refs.grid.appendChild(card);
       });
 
-      const noIngredients = availableIngredients.length === 0;
+      const noIngredients = availableIngredients.length === 0 && !catalogMode;
       const noMatches = visible.length === 0;
       refs.emptyState.classList.toggle("visible", noIngredients || noMatches);
       refs.grid.style.display = noIngredients || noMatches ? "none" : "grid";
@@ -2179,11 +2259,7 @@
 
     refs.findButton.addEventListener("click", () => {
       if (refs.input.value.trim()) addIngredients(refs.input.value);
-      activeFilter = "all";
-      document.querySelectorAll(".filter-button").forEach(button => {
-        button.classList.toggle("active", button.dataset.filter === "all");
-      });
-      renderRecipes(true);
+      setActiveFilter("all", true);
     });
 
     refs.pantryToggle.addEventListener("change", () => renderRecipes());
@@ -2191,9 +2267,19 @@
     refs.filterBar.addEventListener("click", event => {
       const button = event.target.closest("[data-filter]");
       if (!button) return;
-      activeFilter = button.dataset.filter;
-      document.querySelectorAll(".filter-button").forEach(item => item.classList.toggle("active", item === button));
-      renderRecipes();
+      setActiveFilter(button.dataset.filter);
+    });
+
+    function setActiveFilter(filter, scroll = false) {
+      activeFilter = filter;
+      document.querySelectorAll(".filter-button").forEach(button => {
+        button.classList.toggle("active", button.dataset.filter === filter);
+      });
+      renderRecipes(scroll);
+    }
+
+    refs.browseAllButton.addEventListener("click", () => {
+      setActiveFilter(activeFilter === "catalog" ? "all" : "catalog", true);
     });
 
     refs.grid.addEventListener("click", event => {
